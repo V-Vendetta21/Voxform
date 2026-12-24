@@ -6,7 +6,7 @@ import { SpaceSection, TimelineSection, VoiceSection } from './Explore';
 import { Bar, Hero } from './Hero';
 import { engine } from './library';
 import { Tour } from './Tour';
-import { Code, doc, Out, REPO } from './ui';
+import { Code, doc, folder, Out, REPO } from './ui';
 
 const NAV = [
   ['#app', 'The app'],
@@ -53,7 +53,7 @@ export function Page() {
               </a>
             ))}
           </nav>
-          <a className="btn" href={REPO} rel="noreferrer">
+          <a className="btn" href={folder()} rel="noreferrer">
             <Icon name="code" size={18} /> Source
           </a>
         </div>
@@ -85,7 +85,7 @@ export function Page() {
               <p>It names effect stages and their settings, and the engine does the rest. That is why a new voice needs less than two kilobytes, and why importing one cannot run anything on your computer.</p>
               <ol className="steps">
                 <li>
-                  Build it by ear in Voice Lab and export it, or start from a <Out href={`${REPO}/tree/main/templates`}>template</Out>.
+                  Build it by ear in Voice Lab and export it, or start from a <Out href={folder('templates')}>template</Out>.
                 </li>
                 <li>
                   Check the file with one command. The <Out href={doc('docs/presets.md')}>preset guide</Out> explains every field.
@@ -131,7 +131,7 @@ export function Page() {
           </div>
           <nav aria-label="Project">
             <h3>Project</h3>
-            <Out href={REPO}>Source code</Out>
+            <Out href={folder()}>Source code</Out>
             <Out href={doc('CHANGELOG.md')}>Changelog</Out>
             <Out href={doc('docs/roadmap.md')}>Roadmap</Out>
             <Out href={doc('docs/verification.md')}>What was tested</Out>
@@ -198,7 +198,7 @@ function Privacy() {
           </li>
         </ul>
         <p>
-          You do not have to believe this. <Out href={doc('SECURITY.md')}>Read the promises</Out> and <Out href={`${REPO}/tree/main/engine`}>the code behind them</Out>.
+          You do not have to believe this. <Out href={doc('SECURITY.md')}>Read the promises</Out> and <Out href={folder('engine')}>the code behind them</Out>.
         </p>
       </div>
     </section>

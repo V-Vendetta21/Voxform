@@ -2,7 +2,11 @@ import { Icon, type IconName } from '@voxform/ui';
 import { useState, type ReactNode } from 'react';
 
 export const REPO = 'https://github.com/V-Vendetta21/Voxform';
-export const doc = (path: string) => `${REPO}/blob/main/${path}`;
+declare const __BRANCH__: string;
+declare const __COMMIT__: string;
+export const BRANCH = __BRANCH__;
+export const doc = (path: string) => `${REPO}/blob/${__COMMIT__}/${path}`;
+export const folder = (path = '') => (__COMMIT__ === 'main' && !path ? REPO : `${REPO}/tree/${__COMMIT__}/${path}`);
 
 export function Out({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return (

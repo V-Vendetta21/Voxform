@@ -121,8 +121,13 @@ describe('page', () => {
     for (const h of new Set(hrefs)) {
       if (h.startsWith('#')) assert.equal(await page.locator(`[id="${h.slice(1)}"]`).count(), 1, h);
       else if (h.startsWith('/')) assert.equal((await page.request.get(new URL(h, URL_).href)).status(), 200, h);
-      else if (h.startsWith(`${REPO}/blob/main/`) || h.startsWith(`${REPO}/tree/main/`)) assert.ok(existsSync(root + h.split('/main/')[1]), h);
-      else if (h.startsWith(`${REPO}#`)) assert.ok(readFileSync(`${root}README.md`, 'utf8').toLowerCase().includes(`## ${h.split('#')[1].replaceAll('-', ' ')}`), h);
+      else if (/\/(blob|tree)\//.test(h)) {
+        const [, path, title] = h.match(/^https:\/\/github\.com\/V-Vendetta21\/Voxform\/(?:blob|tree)\/(?:main|[0-9a-f]{40})\/([^#]*)#?(.*)$/);
+        assert.ok(existsSync(root + path), h);
+        if (title) assert.ok(readFileSync(root + path, 'utf8').toLowerCase().includes(`## ${title.replaceAll('-', ' ')}`), h);
+        // On the real site the files have to be there for visitors, too.
+        if (process.env.SITE_URL?.startsWith('https:')) assert.equal((await fetch(h.split('#')[0], { method: 'HEAD' })).status, 200, h);
+      }
       else assert.match(h, /^https:\/\/(github\.com\/V-Vendetta21\/Voxform|vb-audio\.com|archive\.org)/, h);
     }
     for (const src of await page.evaluate(() => [...document.images].map((i) => i.src))) assert.equal((await page.request.get(src)).status(), 200, src);

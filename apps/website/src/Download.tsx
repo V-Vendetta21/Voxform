@@ -1,6 +1,6 @@
 import { Icon } from '@voxform/ui';
 import { useEffect, useRef, useState } from 'react';
-import { Code, doc, Out, REPO } from './ui';
+import { BRANCH, Code, doc, Out, REPO } from './ui';
 
 interface File {
   name: string;
@@ -122,10 +122,10 @@ export function Download() {
           <div>
             <h3>Build it yourself</h3>
             <p>
-              You need Rust and Node.js 22. On Windows also the C++ build tools, on Linux a few libraries. The <Out href={`${REPO}#build-from-source`}>readme</Out> has the full list. The first build takes several minutes.
+              You need Rust and Node.js 22. On Windows also the C++ build tools, on Linux a few libraries. The <Out href={doc('README.md#build-from-source')}>readme</Out> has the full list. The first build takes several minutes.
             </p>
           </div>
-          <Code label="Commands to build Voxform">{`git clone ${REPO}.git\ncd Voxform\nnpm install\nnpm run bundle -w apps/desktop`}</Code>
+          <Code label="Commands to build Voxform">{`git clone ${BRANCH === 'main' ? '' : `--branch ${BRANCH} `}${REPO}.git\ncd Voxform\nnpm install\nnpm run bundle -w apps/desktop`}</Code>
         </div>
       </div>
     </section>
