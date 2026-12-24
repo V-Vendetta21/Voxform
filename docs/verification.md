@@ -12,7 +12,7 @@ shared processor cores and PulseAudio null devices, so there is no real sound ca
 | Application | `cargo test -p voxform-app` | Settings, migration, shortcuts, presets, packs, backup, soundboard |
 | Interface | `npm test` | Every page against a simulated backend, preset schema against the engine |
 | Live audio, Linux | `scripts/pulse-test.sh` | See below |
-| Website | `npm run build -w apps/website`, then `npm run test:browser -w apps/website` | Layout from 320 to 2200 pixels, keyboard, axe, reduced motion, links, content policy, no audio before a click, the demo really changes the voice, microphone closes at once, no download offered without a release |
+| Website | `npm run build -w apps/website`, then `npm run test:browser -w apps/website` | Layout from 320 to 2200 pixels, keyboard, axe, reduced motion, links, content policy, no audio before a click, the demo really changes the voice, microphone closes at once, only a test build offered without a release, checksum of that build |
 | Installer | `scripts/windows-smoke.ps1`, `scripts/linux-smoke.sh` | Install, start, second start, uninstall, data kept |
 
 All of them run on every push, see [ci.yml](../.github/workflows/ci.yml).

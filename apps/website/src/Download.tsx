@@ -1,5 +1,6 @@
 import { Icon } from '@voxform/ui';
 import { useEffect, useRef, useState } from 'react';
+import test from './test-build.json';
 import { BRANCH, Code, doc, Out, REPO } from './ui';
 
 interface File {
@@ -52,13 +53,13 @@ export function Download() {
     return () => seen.disconnect();
   }, []);
   const ready = found.state === 'release' ? found : null;
-  const mb = (f: File) => `${(f.size / 1e6).toFixed(0)} MB`;
+  const mb = (f: { size: number }) => `${(f.size / 1e6).toFixed(0)} MB`;
 
   return (
     <section id="download" className="download" ref={box}>
       <div className="wrap">
         <div className="head">
-          <h2>{ready ? `Get Voxform ${ready.release.tag_name.replace(/^v/, '')}` : 'Not ready to download, ready to build.'}</h2>
+          <h2>{ready ? `Get Voxform ${ready.release.tag_name.replace(/^v/, '')}` : 'No release yet, but a test build.'}</h2>
           <div role="status">
             {ready ? (
               <>
@@ -79,10 +80,26 @@ export function Download() {
                 </p>
               </>
             ) : (
-              <p>
-                Voxform 0.1.0 is in development. Installers are built and tested automatically, but nobody has published one, because the sound still has to be tried on real Windows computers. A download will appear here with the first release.
-                {found.state === 'unknown' && ' GitHub did not answer just now, so this may be out of date.'} <Out href={`${REPO}/releases`}>Releases on GitHub</Out>
-              </p>
+              <>
+                <div className="row">
+                  <a className="btn primary" href={`/download/${test.name}`} download>
+                    Windows test build, ZIP, {mb(test)}
+                  </a>
+                </div>
+                <p>
+                  Voxform {test.version} is in development. A build server installed, started and removed this installer, but nobody has tried its sound on a real Windows computer yet. That is what it is for. Instructions are in the ZIP.
+                  {found.state === 'unknown' && ' GitHub did not answer just now, so there may be a release already.'} <Out href={`${REPO}/releases`}>Releases on GitHub</Out>
+                </p>
+                <p>
+                  The installer is not signed, so Windows will warn you. Compare the checksum of the ZIP before you go on. Built on {test.date} from <Out href={`${REPO}/commit/${test.commit}`}>commit {test.commit.slice(0, 7)}</Out>.
+                </p>
+                <dl className="sum">
+                  <dt>SHA-256</dt>
+                  <dd>
+                    <code>{test.sha256}</code>
+                  </dd>
+                </dl>
+              </>
             )}
           </div>
         </div>

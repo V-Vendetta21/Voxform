@@ -1,0 +1,50 @@
+VOXFORM {version}, TEST BUILD FOR WINDOWS 10 AND 11
+Built {date} from commit {commit}
+
+This is not a release. A build server installed, started and removed this
+installer. Nobody has tried its sound on a real Windows computer yet.
+That is what you are testing.
+
+
+INSTALL
+
+1. Extract this ZIP first. Do not start the installer from inside it.
+2. Start {installer}.
+3. Windows may show "Windows protected your PC", because the installer is not
+   signed. If the checksum of the ZIP matches the one on the website, choose
+   "More info", then "Run anyway".
+   If Windows blocks the file completely, stop there. Do not turn off
+   security features for a test build.
+
+You need no administrator rights. If the WebView2 runtime is missing, the
+installer gets it from Microsoft. Windows 11 already has it.
+
+
+MAKE OTHER APPS HEAR IT
+
+Windows needs a virtual cable, a small driver from another maker. Voxform does
+not contain one. For example VB-CABLE: https://vb-audio.com/Cable/
+Install it, restart the computer, then start Voxform. The setup assistant finds
+the cable and tests it.
+
+In Discord, OBS or your game, choose this microphone:   CABLE Output
+
+
+WHAT TO TRY (use headphones)
+
+[ ] The setup assistant finds your microphone and the level moves.
+[ ] "Test the route" passes.
+[ ] Discord's microphone test plays your changed voice.
+[ ] Switching voices while you speak makes no gap or click.
+[ ] Unplug the microphone and plug it in again: sound comes back by itself.
+[ ] Shortcuts and overlay work with a game in front.
+
+The full list: {checklist}
+Report problems: https://github.com/V-Vendetta21/Voxform/issues
+Say which Windows version, microphone and cable you use.
+
+
+REMOVE
+
+Windows settings, Apps, Voxform, Uninstall. Your presets and settings stay
+unless you tick the box that deletes them. The virtual cable is not touched.

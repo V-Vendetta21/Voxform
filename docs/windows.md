@@ -40,7 +40,8 @@ supported platform yet.
 ## Unsigned installer
 
 The installer is not signed, so SmartScreen shows "Windows protected your PC". That warning is correct:
-Windows cannot tell who built the file. Compare the checksum with `SHA256SUMS` on the release page, or
+Windows cannot tell who built the file. Compare the checksum with `SHA256SUMS` on the release page, or,
+for a test build, with the one on the [website](https://getvoxform.vercel.app/#download). Or
 [build it yourself](../README.md#build-from-source).
 
 To sign builds, a maintainer needs an OV or EV certificate, or access to a service such as Azure Trusted

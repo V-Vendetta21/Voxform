@@ -3,6 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -270,17 +271,32 @@ describe('download', () => {
     return { page, text: await page.locator('#download h2').innerText() };
   };
 
-  test('offers nothing before there is something', async (t) => {
+  test('offers only a test build before there is a release', async (t) => {
     for (const r of [[], null, [release([])], [release([file('Voxform_setup.exe')], { draft: true })], [release([file('Voxform_setup.exe', 'https://github.com/someone/else')])], [release([file('source.zip')])]]) {
       const { page, text } = await heading(t, r);
-      assert.match(text, /^Not ready to download/);
-      assert.equal(await page.locator('#download a.btn').count(), 0);
+      assert.match(text, /^No release yet/);
+      const offered = page.locator('#download a.btn');
+      assert.equal(await offered.count(), 1);
+      assert.match(await offered.innerText(), /test build/);
+      assert.match(await page.locator('#download').innerText(), /not signed[^]*SHA-256/);
     }
+  });
+
+  test('serves exactly the test build it describes', async (t) => {
+    const { page } = await open(t);
+    const link = page.locator('#download a.btn');
+    const r = await page.request.get(new URL(await link.getAttribute('href'), page.url()).href);
+    assert.equal(r.status(), 200);
+    const zip = await r.body();
+    assert.equal(createHash('sha256').update(zip).digest('hex'), await page.locator('#download dd').innerText());
+    assert.equal(`${(zip.length / 1e6).toFixed(0)} MB`, (await link.innerText()).split(', ').at(-1));
+    for (const name of ['READ ME FIRST.txt', '_x64-setup.exe']) assert.ok(zip.includes(name), name);
   });
 
   test('offers a published installer', async (t) => {
     const { page, text } = await heading(t, [release([file('Voxform_0.2.0_x64-setup.exe'), file('voxform.AppImage')])]);
     assert.equal(text, 'Get Voxform 0.2.0');
+    assert.doesNotMatch(await page.locator('#download').innerText(), /test build/i);
     assert.equal(await page.getByRole('link', { name: 'Windows installer, 5 MB' }).getAttribute('href'), `${REPO}/releases/download/v0.2.0/Voxform_0.2.0_x64-setup.exe`);
   });
 });

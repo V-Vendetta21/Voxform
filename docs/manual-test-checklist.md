@@ -9,7 +9,7 @@ Note the Windows version, sound hardware, cable product and version, and the res
 ## Installation (Windows 10 and 11)
 
 - [ ] A standard user account can install without an administrator prompt.
-- [ ] SmartScreen shows the unsigned warning; the checksum matches the release page.
+- [ ] SmartScreen shows the unsigned warning; the checksum matches the release page, or the website for a test build.
 - [ ] Voxform starts from the start menu, and a second start brings the first window to the front.
 - [ ] Uninstall without the data option, install again: settings, presets and sounds are still there.
 - [ ] Uninstall leaves the virtual cable and its settings alone.

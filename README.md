@@ -7,9 +7,10 @@ the Timeline, and your game, call or stream hears it. No account, no cloud, no r
 
 ![Voices in the Voxform Control Center](docs/images/voices.png)
 
-> **Status: in development.** The engine and the application work and are tested, but there is no published
-> download yet, and nobody has gone through the [manual checklist](docs/manual-test-checklist.md) on a real
-> Windows computer. You can [build it from source](#build-from-source).
+> **Status: in development.** The engine and the application work and are tested, but there is no release yet,
+> and nobody has gone through the [manual checklist](docs/manual-test-checklist.md) on a real Windows computer.
+> For that there is a [test build for Windows](https://getvoxform.vercel.app/#download), not signed. You can also
+> [build it from source](#build-from-source).
 
 ## What it does
 

@@ -771,6 +771,17 @@ h3 {
   display: grid;
   gap: 16px;
 }
+.download .head {
+  align-items: start;
+}
+.download .sum {
+  color: var(--text-3);
+  font-size: 14px;
+}
+.download .sum dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .phone {
   display: none;
 }
