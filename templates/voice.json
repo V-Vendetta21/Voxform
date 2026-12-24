@@ -1,0 +1,20 @@
+{
+  "$schema": "../packages/preset-schema/preset.schema.json",
+  "schema": 1,
+  "kind": "voice",
+  "id": "yourname.your-voice",
+  "version": "1.0.0",
+  "name": "Your Voice",
+  "description": "One sentence that says how it sounds, not who it sounds like.",
+  "category": "character",
+  "tags": ["low", "warm"],
+  "engine": 1,
+  "author": "Your name or alias",
+  "license": "CC0-1.0",
+  "gain_db": 0,
+  "chain": [
+    { "stage": "voice", "params": { "pitch": -2, "formant": -1 } },
+    { "stage": "eq", "params": { "low_db": 2, "high_db": -1 } },
+    { "stage": "compressor", "params": { "threshold": -24, "ratio": 3 } }
+  ]
+}

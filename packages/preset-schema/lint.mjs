@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { validate } from './index.mjs';
 
 const files = [];
-const walk = (p) => (statSync(p).isDirectory() ? readdirSync(p).forEach((f) => walk(join(p, f))) : p.endsWith('.json') && files.push(p));
+const walk = (p) => (statSync(p).isDirectory() ? readdirSync(p).forEach((f) => walk(join(p, f))) : p.endsWith('.json') && !/(^|[\\/])pack\.json$/.test(p) && files.push(p));
 process.argv.slice(2).forEach(walk);
 if (!files.length) {
   console.error('usage: lint.mjs FILE.json|FOLDER [...]');

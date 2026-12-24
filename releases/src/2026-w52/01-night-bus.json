@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "weekly.night-bus",
+  "version": "1.0.0",
+  "name": "Night Bus",
+  "description": "Low, close and tired. The last seat in the last bus home.",
+  "category": "natural",
+  "tags": [
+    "calm",
+    "low"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 11.8,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": -0.8,
+        "fry": 0.12,
+        "intonation": 0.62,
+        "pitch": -1.8
+      }
+    },
+    {
+      "stage": "breath",
+      "params": {
+        "amount": 0.16,
+        "tilt": -0.3
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -3.0,
+        "high_hz": 6500.0,
+        "low_db": 3.0,
+        "low_hz": 170.0,
+        "mid_db": -1.5,
+        "mid_hz": 2600.0,
+        "mid_q": 0.8
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "attack": 4.0,
+        "makeup": 5.0,
+        "ratio": 4.0,
+        "release": 180.0,
+        "threshold": -30.0
+      }
+    }
+  ]
+}

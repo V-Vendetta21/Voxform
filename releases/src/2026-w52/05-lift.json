@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.lift",
+  "version": "1.0.0",
+  "name": "Lift",
+  "description": "Four mirrors, one steel floor and somebody else’s floor number.",
+  "category": "rooms",
+  "tags": [
+    "small",
+    "metal"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": -1.4,
+  "chain": [
+    {
+      "stage": "resonator",
+      "params": {
+        "damp": 5200.0,
+        "feedback": 0.62,
+        "hz": 212.0,
+        "mix": 0.2,
+        "ratio": 1.41
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -2.0,
+        "high_hz": 7500.0,
+        "low_db": -3.0,
+        "low_hz": 180.0,
+        "mid_db": 3.0,
+        "mid_hz": 950.0,
+        "mid_q": 1.2
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 6500.0,
+        "decay": 0.42,
+        "early": 1.0,
+        "mix": 0.3,
+        "motion": 0.0,
+        "predelay": 0.0,
+        "size": 0.03
+      }
+    }
+  ]
+}

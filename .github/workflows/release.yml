@@ -1,0 +1,49 @@
+name: Release
+
+# Runs when a maintainer pushes a version tag such as v0.2.0. It creates a draft: a person reads the
+# notes, tries the installer and presses Publish. Nothing here signs anything, see docs/windows.md.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, bundles: nsis }
+          - { os: ubuntu-22.04, bundles: 'deb,appimage' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - name: The tag matches the version
+        shell: bash
+        run: |
+          v=$(node -p "require('./apps/desktop/package.json').version")
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME, but apps/desktop/package.json says $v"; exit 1; }
+          grep -q "^version = \"$v\"" Cargo.toml || { echo "Cargo.toml has another version"; exit 1; }
+      - if: runner.os == 'Linux'
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          libasound2-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf xdg-utils
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: npm ci
+      - run: cargo test
+      - run: npm run bundle -w apps/desktop -- --bundles ${{ matrix.bundles }}
+      - name: Collect files and checksums
+        shell: bash
+        run: |
+          mkdir out && find target/release/bundle -maxdepth 2 \( -name '*.exe' -o -name '*.deb' -o -name '*.AppImage' \) -exec cp {} out/ \;
+          cd out && sha256sum * > "SHA256SUMS-${{ runner.os }}.txt" && cat SHA256SUMS-*
+      - uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          files: out/*
+          generate_release_notes: true

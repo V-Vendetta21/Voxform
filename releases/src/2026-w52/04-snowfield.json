@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.snowfield",
+  "version": "1.0.0",
+  "name": "Snowfield",
+  "description": "Fresh snow swallows everything. No walls, only air and a very soft return.",
+  "category": "rooms",
+  "tags": [
+    "open",
+    "quiet"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 0.4,
+  "chain": [
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -3.5,
+        "high_hz": 7000.0,
+        "low_db": -2.0,
+        "low_hz": 200.0
+      }
+    },
+    {
+      "stage": "echo",
+      "params": {
+        "feedback": 0.0,
+        "mix": 0.1,
+        "time": 310.0,
+        "tone": 1100.0
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 2400.0,
+        "decay": 0.35,
+        "early": 0.15,
+        "low_cut": 250.0,
+        "mix": 0.14,
+        "predelay": 8.0,
+        "size": 0.7
+      }
+    }
+  ]
+}

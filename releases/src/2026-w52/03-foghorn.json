@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "weekly.foghorn",
+  "version": "1.0.0",
+  "name": "Foghorn",
+  "description": "A harbour signal that learned to talk. Slow, wide and heard for miles.",
+  "category": "character",
+  "tags": [
+    "low",
+    "big"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 9.2,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "a_level": 0.3,
+        "a_pitch": -12.0,
+        "formant": -3.6,
+        "intonation": 0.45,
+        "pitch": -6.0
+      }
+    },
+    {
+      "stage": "resonator",
+      "params": {
+        "damp": 1800.0,
+        "feedback": 0.78,
+        "hz": 98.0,
+        "mix": 0.3,
+        "ratio": 1.5
+      }
+    },
+    {
+      "stage": "drive",
+      "params": {
+        "drive": 9.0,
+        "mix": 0.45,
+        "shape": "tube",
+        "tone": 3800.0
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "low_db": 2.0,
+        "low_hz": 120.0,
+        "mid_db": 4.5,
+        "mid_hz": 1900.0,
+        "mid_q": 0.7
+      }
+    },
+    {
+      "stage": "echo",
+      "params": {
+        "feedback": 0.28,
+        "mix": 0.2,
+        "time": 420.0,
+        "tone": 1600.0
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "makeup": 4.0,
+        "ratio": 3.5,
+        "threshold": -26.0
+      }
+    }
+  ]
+}

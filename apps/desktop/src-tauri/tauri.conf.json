@@ -34,6 +34,6 @@
       "webviewInstallMode": { "type": "downloadBootstrapper" },
       "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico" }
     },
-    "linux": { "deb": { "depends": [] } }
+    "linux": { "deb": { "depends": ["libasound2 | libasound2t64", "pulseaudio-utils"] } }
   }
 }

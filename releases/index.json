@@ -1,5 +1,52 @@
 {
   "schema": 1,
-  "app": { "stable": null, "preview": null },
-  "packs": []
+  "app": {
+    "stable": null,
+    "preview": null
+  },
+  "packs": [
+    {
+      "id": "2026-w52",
+      "version": "1.0.0",
+      "title": "First Frost",
+      "published": "2026-12-24",
+      "notes": "The first weekly pack: three voices and two spaces for long nights.",
+      "engine": 1,
+      "file": "packs/2026-w52.json",
+      "sha256": "b1b00339788d449aefb67a7fe98854e5fbb4fd63eef7ecdf305c8994fbabe3f6",
+      "bytes": 5232,
+      "presets": [
+        {
+          "id": "weekly.night-bus",
+          "kind": "voice",
+          "name": "Night Bus",
+          "description": "Low, close and tired. The last seat in the last bus home."
+        },
+        {
+          "id": "weekly.porcelain",
+          "kind": "voice",
+          "name": "Porcelain",
+          "description": "Thin, glazed and one word away from cracking."
+        },
+        {
+          "id": "weekly.foghorn",
+          "kind": "voice",
+          "name": "Foghorn",
+          "description": "A harbour signal that learned to talk. Slow, wide and heard for miles."
+        },
+        {
+          "id": "space.snowfield",
+          "kind": "soundspace",
+          "name": "Snowfield",
+          "description": "Fresh snow swallows everything. No walls, only air and a very soft return."
+        },
+        {
+          "id": "space.lift",
+          "kind": "soundspace",
+          "name": "Lift",
+          "description": "Four mirrors, one steel floor and somebody else’s floor number."
+        }
+      ]
+    }
+  ]
 }

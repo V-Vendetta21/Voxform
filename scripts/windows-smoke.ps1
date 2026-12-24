@@ -1,0 +1,45 @@
+# Installs the freshly built Windows installer for the current user, starts the app, and removes it again.
+# Meant for a throwaway machine such as a CI runner. It cannot judge sound: see docs/manual-test-checklist.md.
+$ErrorActionPreference = 'Stop'
+$shots = New-Item -ItemType Directory -Force smoke
+$setup = Get-ChildItem target/release/bundle/nsis/*.exe | Select-Object -First 1
+if (-not $setup) { throw 'No installer was built.' }
+"Installer: $($setup.Name), $([math]::Round($setup.Length / 1MB, 1)) MB, signature: $((Get-AuthenticodeSignature $setup).Status)"
+
+(Start-Process $setup -ArgumentList '/S' -Wait -PassThru).ExitCode | ForEach-Object { if ($_ -ne 0) { throw "Setup ended with $_" } }
+$key = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -eq 'Voxform'
+if (-not $key) { throw 'Not listed under installed apps.' }
+$dir = $key.InstallLocation.Trim('"')
+$exe = Join-Path $dir 'voxform-desktop.exe'
+"Installed $($key.DisplayVersion) to $dir"
+if (-not (Test-Path (Join-Path $dir 'THIRD_PARTY_NOTICES.md'))) { throw 'Licence notices are missing.' }
+
+# Something a person made must survive an uninstall.
+$data = Join-Path $env:APPDATA 'io.github.v-vendetta21.voxform'
+$app = Start-Process $exe -PassThru
+Start-Sleep 12
+$app.Refresh()
+if ($app.HasExited) { throw "The app ended by itself with $($app.ExitCode)." }
+"Running: window '$($app.MainWindowTitle)', $([math]::Round($app.WorkingSet64 / 1MB)) MB, $([math]::Round($app.TotalProcessorTime.TotalSeconds, 1)) s CPU"
+if ($app.MainWindowTitle -ne 'Voxform') { throw 'The main window did not open.' }
+
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+$img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+[System.Drawing.Graphics]::FromImage($img).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+$img.Save("$shots/started.png")
+
+# A second start must hand over to the first one.
+$second = Start-Process $exe -PassThru
+if (-not $second.WaitForExit(10000)) { throw 'A second copy kept running.' }
+Stop-Process $app -Force
+Start-Sleep 1
+if (-not (Test-Path $data)) { throw "No settings folder at $data" }
+Set-Content (Join-Path $data 'keep.txt') 'mine'
+
+$un = Join-Path $dir 'uninstall.exe'
+Start-Process $un -ArgumentList '/S' -Wait
+for ($i = 0; $i -lt 20 -and (Test-Path $exe); $i++) { Start-Sleep 1 }
+if (Test-Path $exe) { throw 'The program is still there after uninstalling.' }
+if (-not (Test-Path (Join-Path $data 'keep.txt'))) { throw 'Uninstalling deleted user data.' }
+'Uninstalled. Settings and presets were kept.'

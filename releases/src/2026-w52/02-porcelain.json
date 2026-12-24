@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "weekly.porcelain",
+  "version": "1.0.0",
+  "name": "Porcelain",
+  "description": "Thin, glazed and one word away from cracking.",
+  "category": "cinematic",
+  "tags": [
+    "bright",
+    "fragile"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 2.5,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": 2.6,
+        "intonation": 0.85,
+        "pitch": 3.4,
+        "shimmer": 0.22
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 2.0,
+        "high_hz": 9000.0,
+        "low_db": -7.0,
+        "low_hz": 320.0,
+        "mid_db": 3.0,
+        "mid_hz": 3400.0,
+        "mid_q": 1.0
+      }
+    },
+    {
+      "stage": "resonator",
+      "params": {
+        "damp": 12000.0,
+        "feedback": 0.86,
+        "hz": 1420.0,
+        "mix": 0.24,
+        "ratio": 1.62
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 14000.0,
+        "decay": 0.5,
+        "early": 0.6,
+        "low_cut": 500.0,
+        "mix": 0.16,
+        "size": 0.12
+      }
+    }
+  ]
+}

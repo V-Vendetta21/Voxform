@@ -265,12 +265,12 @@
           "curve": {
             "type": "log"
           },
-          "default": 0.8999999761581421,
+          "default": 0.9,
           "help": "Higher is narrower.",
           "id": "mid_q",
           "label": "Mid width",
           "max": 8.0,
-          "min": 0.30000001192092896,
+          "min": 0.3,
           "neutral": null,
           "unit": "Q"
         },
@@ -396,11 +396,11 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.699999988079071,
+          "default": 0.7,
           "help": "How long the body keeps ringing.",
           "id": "feedback",
           "label": "Ring",
-          "max": 0.9700000286102295,
+          "max": 0.97,
           "min": 0.0,
           "neutral": null,
           "unit": ""
@@ -422,7 +422,7 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.4000000059604645,
+          "default": 0.4,
           "help": "Balance between original and resonance.",
           "id": "mix",
           "label": "Mix",
@@ -596,12 +596,12 @@
           "curve": {
             "type": "log"
           },
-          "default": 0.6000000238418579,
+          "default": 0.6,
           "help": "How fast it drifts.",
           "id": "wobble_rate",
           "label": "Wobble rate",
           "max": 12.0,
-          "min": 0.05000000074505806,
+          "min": 0.05,
           "neutral": null,
           "unit": "Hz"
         },
@@ -634,7 +634,7 @@
           "id": "rate",
           "label": "Rate",
           "max": 60.0,
-          "min": 0.10000000149011612,
+          "min": 0.1,
           "neutral": null,
           "unit": "Hz"
         },
@@ -693,7 +693,7 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.30000001192092896,
+          "default": 0.3,
           "help": "Probability of a repeat each time.",
           "id": "chance",
           "label": "Chance",
@@ -719,7 +719,7 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.20000000298023224,
+          "default": 0.2,
           "help": "Probability that a slice plays backwards.",
           "id": "reverse",
           "label": "Reverse",
@@ -796,7 +796,7 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.11999999731779099,
+          "default": 0.12,
           "help": "Noise in the carrier; helps consonants.",
           "id": "noise",
           "label": "Noise",
@@ -822,7 +822,7 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.3499999940395355,
+          "default": 0.35,
           "help": "Lets original sibilants through.",
           "id": "clarity",
           "label": "Clarity",
@@ -868,7 +868,7 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.20000000298023224,
+          "default": 0.2,
           "help": "Darker or brighter air.",
           "id": "tilt",
           "label": "Tilt",
@@ -901,12 +901,12 @@
           "curve": {
             "type": "log"
           },
-          "default": 0.699999988079071,
+          "default": 0.7,
           "help": "Speed of the movement.",
           "id": "rate",
           "label": "Rate",
           "max": 10.0,
-          "min": 0.05000000074505806,
+          "min": 0.05,
           "neutral": null,
           "unit": "Hz"
         },
@@ -944,7 +944,7 @@
           "help": "Turns the effect into a flanger.",
           "id": "feedback",
           "label": "Feedback",
-          "max": 0.8999999761581421,
+          "max": 0.9,
           "min": 0.0,
           "neutral": 0.0,
           "unit": ""
@@ -966,7 +966,7 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.4000000059604645,
+          "default": 0.4,
           "help": "Balance between voice and copies.",
           "id": "mix",
           "label": "Mix",
@@ -999,11 +999,11 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.3499999940395355,
+          "default": 0.35,
           "help": "How many repeats.",
           "id": "feedback",
           "label": "Feedback",
-          "max": 0.9200000166893005,
+          "max": 0.92,
           "min": 0.0,
           "neutral": null,
           "unit": ""
@@ -1038,7 +1038,7 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.30000001192092896,
+          "default": 0.3,
           "help": "Loudness of the repeats.",
           "id": "mix",
           "label": "Level",
@@ -1071,12 +1071,12 @@
           "curve": {
             "type": "log"
           },
-          "default": 1.600000023841858,
+          "default": 1.6,
           "help": "Time for the tail to fade by 60 dB.",
           "id": "decay",
           "label": "Decay",
           "max": 12.0,
-          "min": 0.10000000149011612,
+          "min": 0.1,
           "neutral": null,
           "unit": "s"
         },
@@ -1123,7 +1123,7 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.20000000298023224,
+          "default": 0.2,
           "help": "Slow movement inside the tail.",
           "id": "motion",
           "label": "Motion",
@@ -1136,7 +1136,7 @@
           "curve": {
             "type": "linear"
           },
-          "default": 0.4000000059604645,
+          "default": 0.4,
           "help": "Level of the first distinct reflections.",
           "id": "early",
           "label": "Early",
@@ -1200,7 +1200,7 @@
           "id": "attack",
           "label": "Attack",
           "max": 100.0,
-          "min": 0.10000000149011612,
+          "min": 0.1,
           "neutral": null,
           "unit": "ms"
         },

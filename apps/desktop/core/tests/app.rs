@@ -291,6 +291,26 @@ fn packs_are_verified_and_never_take_voices_away() {
     assert_eq!(pitch(&app, "weekly.fog"), 3.0);
 }
 
+/// The files in `releases/` are what people download, so they must pass the app's own checks.
+#[test]
+fn published_packs_install() {
+    let releases = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../releases");
+    let d = Dir::new();
+    let site = Site::default();
+    let app = App::new(d.0.clone(), Box::new(site.clone()));
+    let put = |name: &str| site.0.lock().unwrap().insert(format!("{SOURCE}{name}"), fs::read(releases.join(name)).unwrap());
+    put("index.json");
+    let packs = app.check_packs().unwrap().index.packs;
+    assert!(!packs.is_empty());
+    for p in packs {
+        put(&p.file);
+        assert_eq!(app.install_pack(&p.id).unwrap(), p.presets.len(), "{}", p.id);
+        for x in p.presets {
+            app.select(&x.id).unwrap_or_else(|e| panic!("{}: {e}", x.id));
+        }
+    }
+}
+
 #[test]
 fn community_packs_cannot_pose_as_official() {
     let d = Dir::new();

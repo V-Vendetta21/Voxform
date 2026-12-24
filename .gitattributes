@@ -1,0 +1,5 @@
+releases/packs/*.json -text
+*.wasm binary
+*.png binary
+*.ico binary
+*.icns binary

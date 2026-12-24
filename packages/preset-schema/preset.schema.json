@@ -234,10 +234,10 @@
                     "type": "number"
                   },
                   "mid_q": {
-                    "default": 0.8999999761581421,
+                    "default": 0.9,
                     "description": "Mid width (Q). Higher is narrower.",
                     "maximum": 8.0,
-                    "minimum": 0.30000001192092896,
+                    "minimum": 0.3,
                     "type": "number"
                   }
                 },
@@ -324,9 +324,9 @@
                     "type": "number"
                   },
                   "feedback": {
-                    "default": 0.699999988079071,
+                    "default": 0.7,
                     "description": "Ring. How long the body keeps ringing.",
-                    "maximum": 0.9700000286102295,
+                    "maximum": 0.97,
                     "minimum": 0.0,
                     "type": "number"
                   },
@@ -338,7 +338,7 @@
                     "type": "number"
                   },
                   "mix": {
-                    "default": 0.4000000059604645,
+                    "default": 0.4,
                     "description": "Mix. Balance between original and resonance.",
                     "maximum": 1.0,
                     "minimum": 0.0,
@@ -505,10 +505,10 @@
                     "type": "number"
                   },
                   "wobble_rate": {
-                    "default": 0.6000000238418579,
+                    "default": 0.6,
                     "description": "Wobble rate (Hz). How fast it drifts.",
                     "maximum": 12.0,
-                    "minimum": 0.05000000074505806,
+                    "minimum": 0.05,
                     "type": "number"
                   }
                 },
@@ -546,7 +546,7 @@
                     "default": 6.0,
                     "description": "Rate (Hz). Speed of the modulation.",
                     "maximum": 60.0,
-                    "minimum": 0.10000000149011612,
+                    "minimum": 0.1,
                     "type": "number"
                   },
                   "shape": {
@@ -583,7 +583,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "chance": {
-                    "default": 0.30000001192092896,
+                    "default": 0.3,
                     "description": "Chance. Probability of a repeat each time.",
                     "maximum": 1.0,
                     "minimum": 0.0,
@@ -611,7 +611,7 @@
                     "type": "number"
                   },
                   "reverse": {
-                    "default": 0.20000000298023224,
+                    "default": 0.2,
                     "description": "Reverse. Probability that a slice plays backwards.",
                     "maximum": 1.0,
                     "minimum": 0.0,
@@ -651,7 +651,7 @@
                     ]
                   },
                   "clarity": {
-                    "default": 0.3499999940395355,
+                    "default": 0.35,
                     "description": "Clarity. Lets original sibilants through.",
                     "maximum": 1.0,
                     "minimum": 0.0,
@@ -665,7 +665,7 @@
                     "type": "number"
                   },
                   "noise": {
-                    "default": 0.11999999731779099,
+                    "default": 0.12,
                     "description": "Noise. Noise in the carrier; helps consonants.",
                     "maximum": 1.0,
                     "minimum": 0.0,
@@ -724,7 +724,7 @@
                     "type": "number"
                   },
                   "tilt": {
-                    "default": 0.20000000298023224,
+                    "default": 0.2,
                     "description": "Tilt. Darker or brighter air.",
                     "maximum": 1.0,
                     "minimum": -1.0,
@@ -778,22 +778,22 @@
                   "feedback": {
                     "default": 0.0,
                     "description": "Feedback. Turns the effect into a flanger.",
-                    "maximum": 0.8999999761581421,
+                    "maximum": 0.9,
                     "minimum": 0.0,
                     "type": "number"
                   },
                   "mix": {
-                    "default": 0.4000000059604645,
+                    "default": 0.4,
                     "description": "Mix. Balance between voice and copies.",
                     "maximum": 1.0,
                     "minimum": 0.0,
                     "type": "number"
                   },
                   "rate": {
-                    "default": 0.699999988079071,
+                    "default": 0.7,
                     "description": "Rate (Hz). Speed of the movement.",
                     "maximum": 10.0,
-                    "minimum": 0.05000000074505806,
+                    "minimum": 0.05,
                     "type": "number"
                   },
                   "voices": {
@@ -828,14 +828,14 @@
                 "additionalProperties": false,
                 "properties": {
                   "feedback": {
-                    "default": 0.3499999940395355,
+                    "default": 0.35,
                     "description": "Feedback. How many repeats.",
-                    "maximum": 0.9200000166893005,
+                    "maximum": 0.92,
                     "minimum": 0.0,
                     "type": "number"
                   },
                   "mix": {
-                    "default": 0.30000001192092896,
+                    "default": 0.3,
                     "description": "Level. Loudness of the repeats.",
                     "maximum": 1.0,
                     "minimum": 0.0,
@@ -894,14 +894,14 @@
                     "type": "number"
                   },
                   "decay": {
-                    "default": 1.600000023841858,
+                    "default": 1.6,
                     "description": "Decay (s). Time for the tail to fade by 60 dB.",
                     "maximum": 12.0,
-                    "minimum": 0.10000000149011612,
+                    "minimum": 0.1,
                     "type": "number"
                   },
                   "early": {
-                    "default": 0.4000000059604645,
+                    "default": 0.4,
                     "description": "Early. Level of the first distinct reflections.",
                     "maximum": 1.0,
                     "minimum": 0.0,
@@ -922,7 +922,7 @@
                     "type": "number"
                   },
                   "motion": {
-                    "default": 0.20000000298023224,
+                    "default": 0.2,
                     "description": "Motion. Slow movement inside the tail.",
                     "maximum": 1.0,
                     "minimum": 0.0,
@@ -970,7 +970,7 @@
                     "default": 6.0,
                     "description": "Attack (ms). Reaction time.",
                     "maximum": 100.0,
-                    "minimum": 0.10000000149011612,
+                    "minimum": 0.1,
                     "type": "number"
                   },
                   "makeup": {

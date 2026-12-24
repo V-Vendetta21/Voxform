@@ -1,0 +1,19 @@
+{
+  "$schema": "../packages/preset-schema/preset.schema.json",
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "yourname.your-space",
+  "version": "1.0.0",
+  "name": "Your Space",
+  "description": "One sentence about the room, device or place.",
+  "category": "rooms",
+  "tags": ["small"],
+  "engine": 1,
+  "author": "Your name or alias",
+  "license": "CC0-1.0",
+  "gain_db": 0,
+  "chain": [
+    { "stage": "eq", "params": { "low_db": -2, "high_db": -2 } },
+    { "stage": "reverb", "params": { "size": 0.2, "decay": 0.6, "mix": 0.2 } }
+  ]
+}

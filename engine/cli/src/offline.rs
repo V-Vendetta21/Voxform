@@ -248,17 +248,33 @@ pub fn cmd_list() -> Res {
 }
 
 /// Emits the stage tables, or a JSON Schema built from them.
+/// Undoes the widening of `f32` inside `json!`, so a limit of 0.3 is written as 0.3
+/// and not as 0.30000001192092896, which would refuse a preset that says 0.3.
+fn tidy(v: &mut serde_json::Value) {
+    use serde_json::Value;
+    match v {
+        Value::Array(a) => a.iter_mut().for_each(tidy),
+        Value::Object(o) => o.values_mut().for_each(tidy),
+        Value::Number(n) if n.is_f64() => {
+            let short = n.as_f64().map(|x| (x as f32).to_string()).and_then(|t| t.parse::<f64>().ok());
+            if let Some(x) = short.and_then(serde_json::Number::from_f64) {
+                *n = x;
+            }
+        }
+        _ => {}
+    }
+}
+
 pub fn cmd_spec(args: &crate::Args) -> Res {
     if args.get("schema").is_none() {
-        println!(
-            "{}",
-            serde_json::to_string_pretty(&serde_json::json!({
-                "schema": voxform_dsp::preset::SCHEMA,
-                "engine": voxform_dsp::preset::ENGINE_LEVEL,
-                "max_stages": voxform_dsp::preset::MAX_STAGES,
-                "stages": stages::STAGES,
-            }))?
-        );
+        let mut spec = serde_json::json!({
+            "schema": voxform_dsp::preset::SCHEMA,
+            "engine": voxform_dsp::preset::ENGINE_LEVEL,
+            "max_stages": voxform_dsp::preset::MAX_STAGES,
+            "stages": stages::STAGES,
+        });
+        tidy(&mut spec);
+        println!("{}", serde_json::to_string_pretty(&spec)?);
         return Ok(());
     }
     use serde_json::{json, Map, Value};
@@ -288,7 +304,7 @@ pub fn cmd_spec(args: &crate::Args) -> Res {
             })
         })
         .collect();
-    let schema = json!({
+    let mut schema = json!({
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://raw.githubusercontent.com/V-Vendetta21/Voxform/main/packages/preset-schema/preset.schema.json",
         "title": "Voxform preset",
@@ -323,6 +339,7 @@ pub fn cmd_spec(args: &crate::Args) -> Res {
             }}
         }
     });
+    tidy(&mut schema);
     println!("{}", serde_json::to_string_pretty(&schema)?);
     Ok(())
 }

@@ -1,0 +1,303 @@
+{
+ "schema": 1,
+ "id": "2026-w52",
+ "version": "1.0.0",
+ "title": "First Frost",
+ "presets": [
+  {
+   "schema": 1,
+   "kind": "voice",
+   "id": "weekly.night-bus",
+   "version": "1.0.0",
+   "name": "Night Bus",
+   "description": "Low, close and tired. The last seat in the last bus home.",
+   "category": "natural",
+   "tags": [
+    "calm",
+    "low"
+   ],
+   "engine": 1,
+   "author": "Voxform",
+   "license": "CC0-1.0",
+   "gain_db": 11.8,
+   "chain": [
+    {
+     "stage": "voice",
+     "params": {
+      "formant": -0.8,
+      "fry": 0.12,
+      "intonation": 0.62,
+      "pitch": -1.8
+     }
+    },
+    {
+     "stage": "breath",
+     "params": {
+      "amount": 0.16,
+      "tilt": -0.3
+     }
+    },
+    {
+     "stage": "eq",
+     "params": {
+      "high_db": -3,
+      "high_hz": 6500,
+      "low_db": 3,
+      "low_hz": 170,
+      "mid_db": -1.5,
+      "mid_hz": 2600,
+      "mid_q": 0.8
+     }
+    },
+    {
+     "stage": "compressor",
+     "params": {
+      "attack": 4,
+      "makeup": 5,
+      "ratio": 4,
+      "release": 180,
+      "threshold": -30
+     }
+    }
+   ]
+  },
+  {
+   "schema": 1,
+   "kind": "voice",
+   "id": "weekly.porcelain",
+   "version": "1.0.0",
+   "name": "Porcelain",
+   "description": "Thin, glazed and one word away from cracking.",
+   "category": "cinematic",
+   "tags": [
+    "bright",
+    "fragile"
+   ],
+   "engine": 1,
+   "author": "Voxform",
+   "license": "CC0-1.0",
+   "gain_db": 2.5,
+   "chain": [
+    {
+     "stage": "voice",
+     "params": {
+      "formant": 2.6,
+      "intonation": 0.85,
+      "pitch": 3.4,
+      "shimmer": 0.22
+     }
+    },
+    {
+     "stage": "eq",
+     "params": {
+      "high_db": 2,
+      "high_hz": 9000,
+      "low_db": -7,
+      "low_hz": 320,
+      "mid_db": 3,
+      "mid_hz": 3400,
+      "mid_q": 1
+     }
+    },
+    {
+     "stage": "resonator",
+     "params": {
+      "damp": 12000,
+      "feedback": 0.86,
+      "hz": 1420,
+      "mix": 0.24,
+      "ratio": 1.62
+     }
+    },
+    {
+     "stage": "reverb",
+     "params": {
+      "damp": 14000,
+      "decay": 0.5,
+      "early": 0.6,
+      "low_cut": 500,
+      "mix": 0.16,
+      "size": 0.12
+     }
+    }
+   ]
+  },
+  {
+   "schema": 1,
+   "kind": "voice",
+   "id": "weekly.foghorn",
+   "version": "1.0.0",
+   "name": "Foghorn",
+   "description": "A harbour signal that learned to talk. Slow, wide and heard for miles.",
+   "category": "character",
+   "tags": [
+    "low",
+    "big"
+   ],
+   "engine": 1,
+   "author": "Voxform",
+   "license": "CC0-1.0",
+   "gain_db": 9.2,
+   "chain": [
+    {
+     "stage": "voice",
+     "params": {
+      "a_level": 0.3,
+      "a_pitch": -12,
+      "formant": -3.6,
+      "intonation": 0.45,
+      "pitch": -6
+     }
+    },
+    {
+     "stage": "resonator",
+     "params": {
+      "damp": 1800,
+      "feedback": 0.78,
+      "hz": 98,
+      "mix": 0.3,
+      "ratio": 1.5
+     }
+    },
+    {
+     "stage": "drive",
+     "params": {
+      "drive": 9,
+      "mix": 0.45,
+      "shape": "tube",
+      "tone": 3800
+     }
+    },
+    {
+     "stage": "eq",
+     "params": {
+      "low_db": 2,
+      "low_hz": 120,
+      "mid_db": 4.5,
+      "mid_hz": 1900,
+      "mid_q": 0.7
+     }
+    },
+    {
+     "stage": "echo",
+     "params": {
+      "feedback": 0.28,
+      "mix": 0.2,
+      "time": 420,
+      "tone": 1600
+     }
+    },
+    {
+     "stage": "compressor",
+     "params": {
+      "makeup": 4,
+      "ratio": 3.5,
+      "threshold": -26
+     }
+    }
+   ]
+  },
+  {
+   "schema": 1,
+   "kind": "soundspace",
+   "id": "space.snowfield",
+   "version": "1.0.0",
+   "name": "Snowfield",
+   "description": "Fresh snow swallows everything. No walls, only air and a very soft return.",
+   "category": "rooms",
+   "tags": [
+    "open",
+    "quiet"
+   ],
+   "engine": 1,
+   "author": "Voxform",
+   "license": "CC0-1.0",
+   "gain_db": 0.4,
+   "chain": [
+    {
+     "stage": "eq",
+     "params": {
+      "high_db": -3.5,
+      "high_hz": 7000,
+      "low_db": -2,
+      "low_hz": 200
+     }
+    },
+    {
+     "stage": "echo",
+     "params": {
+      "feedback": 0,
+      "mix": 0.1,
+      "time": 310,
+      "tone": 1100
+     }
+    },
+    {
+     "stage": "reverb",
+     "params": {
+      "damp": 2400,
+      "decay": 0.35,
+      "early": 0.15,
+      "low_cut": 250,
+      "mix": 0.14,
+      "predelay": 8,
+      "size": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "schema": 1,
+   "kind": "soundspace",
+   "id": "space.lift",
+   "version": "1.0.0",
+   "name": "Lift",
+   "description": "Four mirrors, one steel floor and somebody else’s floor number.",
+   "category": "rooms",
+   "tags": [
+    "small",
+    "metal"
+   ],
+   "engine": 1,
+   "author": "Voxform",
+   "license": "CC0-1.0",
+   "gain_db": -1.4,
+   "chain": [
+    {
+     "stage": "resonator",
+     "params": {
+      "damp": 5200,
+      "feedback": 0.62,
+      "hz": 212,
+      "mix": 0.2,
+      "ratio": 1.41
+     }
+    },
+    {
+     "stage": "eq",
+     "params": {
+      "high_db": -2,
+      "high_hz": 7500,
+      "low_db": -3,
+      "low_hz": 180,
+      "mid_db": 3,
+      "mid_hz": 950,
+      "mid_q": 1.2
+     }
+    },
+    {
+     "stage": "reverb",
+     "params": {
+      "damp": 6500,
+      "decay": 0.42,
+      "early": 1,
+      "mix": 0.3,
+      "motion": 0,
+      "predelay": 0,
+      "size": 0.03
+     }
+    }
+   ]
+  }
+ ]
+}
