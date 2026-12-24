@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { call, patch, report, useApp, useSettings } from './api';
 import type { Device, Ref, Verification } from './types';
-import { Button, cx } from './ui';
+import { Button, cx, Toggle } from './ui';
+import { everywhereNote } from './words';
 
 export interface Devices {
   inputs: Device[];
@@ -103,11 +104,12 @@ export function MonitorChoice({ devices }: { devices?: Devices }) {
   );
 }
 
-/** What to do when no virtual cable exists. Voxform installs nothing itself. */
+/** What to do when no virtual cable exists. */
 export function GetRoute({ devices, reload }: { devices?: Devices; reload: () => Promise<void> }) {
   const { platform } = useApp((a) => a.about);
   const { route } = useSettings().audio;
   const [busy, setBusy] = useState(false);
+  const [later, setLater] = useState(false);
   const cables = devices?.outputs.filter((d) => d.virtual_route) ?? [];
   if (platform.can_manage) {
     const own = cables.find((d) => d.managed);
@@ -141,14 +143,42 @@ export function GetRoute({ devices, reload }: { devices?: Devices; reload: () =>
     );
   }
   if (cables.length || !platform.providers.length) return null;
+  const setup = platform.providers.find((p) => p.setup);
+  const others = platform.providers.filter((p) => p !== setup);
+  const start = async () => {
+    setBusy(true);
+    const ready = await call<boolean>('set_up_cable');
+    await reload();
+    setBusy(false);
+    setLater(ready === false);
+    if (ready) report('VB-CABLE is ready and selected as the route.', true);
+  };
   return (
     <div className="help">
       <p>
-        No virtual cable was found. Other applications can only record from a device, and only a driver can add one. Voxform does not include such a driver, so please install one of these. They are made by others and have
-        their own terms.
+        No virtual cable was found. Other applications can only record from a device, and only a driver can add one. Voxform does not include such a driver, but {setup ? `${setup.name} does the job` : 'one of these does the job'}.
       </p>
+      {setup && (
+        <>
+          <Button tone="primary" icon="route" disabled={busy} onClick={start}>
+            {busy ? 'Waiting for the setup…' : `Set up ${setup.name}`}
+          </Button>
+          {busy && <p role="status">Allow the setup when Windows asks, choose “Install Driver” in its window, and close it when it is done.</p>}
+          {later && !busy && (
+            <p role="status" className="note">
+              The cable is not there yet. If the setup said it was successful, restart your computer and open Voxform again. If you closed it early, start it once more.
+            </p>
+          )}
+          <p className="fine">
+            Downloads 1.3 MB from vb-audio.com, checks that nobody changed it, and opens VB-Audio’s own setup. The driver is signed by Microsoft. VB-CABLE is a donationware, all participations are welcome:{' '}
+            <button type="button" className="link" onClick={() => call('open_link', { url: setup.url })}>
+              www.vb-cable.com
+            </button>
+          </p>
+        </>
+      )}
       <ul>
-        {platform.providers.map((p) => (
+        {others.map((p) => (
           <li key={p.name}>
             <button type="button" className="link" onClick={() => call('open_link', { url: p.url })}>
               {p.name}
@@ -159,9 +189,33 @@ export function GetRoute({ devices, reload }: { devices?: Devices; reload: () =>
           </li>
         ))}
       </ul>
-      <Button icon="reset" onClick={() => reload()}>
+      <Button icon="reset" disabled={busy} onClick={() => reload()}>
         Look again
       </Button>
+    </div>
+  );
+}
+
+/** One switch instead of choosing the cable in every single application. */
+export function EverywhereSwitch() {
+  const can = useApp((a) => a.about.platform.can_be_default);
+  const snap = useApp((a) => a.snap);
+  if (!can) return null;
+  const { state } = snap.everywhere;
+  return (
+    <div className="verify">
+      <Toggle
+        label="Use Voxform in all applications"
+        hint="While the voice changer is on, it is the default microphone of this computer. Your own microphone comes back when you turn it off or quit."
+        value={snap.settings.everywhere}
+        onChange={(everywhere) => patch({ everywhere })}
+      />
+      {snap.settings.everywhere && (
+        <p role="status" className={cx(state === 'on' && 'good', (state === 'failed' || state === 'changed') && 'bad')}>
+          {everywhereNote(snap)}
+        </p>
+      )}
+      <p className="fine">An application in which you picked a certain microphone keeps it. Set it to “Default” once. Some only notice after a restart.</p>
     </div>
   );
 }
@@ -170,6 +224,7 @@ export function Verify({ onDone }: { onDone?: (v: Verification) => void }) {
   const [v, setV] = useState<Verification>();
   const [busy, setBusy] = useState(false);
   const open = useApp((a) => a.snap.status.route.state === 'live');
+  const all = useApp((a) => a.snap.everywhere.state === 'on');
   const run = async () => {
     setBusy(true);
     const r = await call<Verification>('verify_route');
@@ -184,7 +239,7 @@ export function Verify({ onDone }: { onDone?: (v: Verification) => void }) {
       </Button>
       <p role="status" className={cx(v && (v.ok ? 'good' : 'bad'))}>
         {v
-          ? v.message + (v.ok && v.capture ? ` Choose “${v.capture}” as the microphone in your other application.` : '')
+          ? v.message + (v.ok && v.capture && !all ? ` Choose “${v.capture}” as the microphone in your other application.` : '')
           : open
             ? 'Sends a short, quiet tone and listens for it on the other side of the cable.'
             : 'Turn Voxform on and choose a route first.'}

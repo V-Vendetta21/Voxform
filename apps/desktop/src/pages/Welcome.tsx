@@ -2,7 +2,7 @@ import { Wordmark, VoiceTrace } from '@voxform/ui';
 import { useState } from 'react';
 import { Messages } from '../App';
 import { patch, useApp, useMeterValue, useSettings } from '../api';
-import { GetRoute, MicChoice, RouteChoice, useDevices, Verify } from '../devices';
+import { EverywhereSwitch, GetRoute, MicChoice, RouteChoice, useDevices, Verify } from '../devices';
 import { Meter } from '../Strip';
 import { Button, cx, Toggle } from '../ui';
 import { togglePin } from './Voices';
@@ -60,6 +60,7 @@ export function Welcome() {
             <p>Voxform plays the changed voice into a virtual cable. Your game, call or stream then uses the other end of that cable as its microphone.</p>
             <GetRoute devices={devices} reload={reload} />
             <RouteChoice devices={devices} />
+            {route?.virtual_route && <EverywhereSwitch />}
             {route && !route.virtual_route && <p className="note">This is an ordinary output. People near you would hear it, but no application can use it as a microphone.</p>}
           </>
         )}
@@ -71,7 +72,12 @@ export function Welcome() {
             {route?.capture && (
               <div className="help">
                 <p>
-                  In Discord, OBS, your browser or your game, open the voice settings and choose <b>{route.capture}</b> as the input device. Turn off that application’s own noise suppression if a voice sounds chopped.
+                  {s.everywhere ? (
+                    <>Discord, OBS, your browser and your games use Voxform by themselves as long as their input device is “Default”. Otherwise choose </>
+                  ) : (
+                    <>In Discord, OBS, your browser or your game, open the voice settings and choose </>
+                  )}
+                  <b>{route.capture}</b> as the input device. Turn off that application’s own noise suppression if a voice sounds chopped.
                 </p>
               </div>
             )}

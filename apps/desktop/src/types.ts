@@ -57,6 +57,7 @@ export interface Settings {
     muted: boolean;
     cleanup: Cleanup;
   };
+  everywhere: boolean;
   active: { voice: string; intensity: number; age: number; space: string | null; space_intensity: number };
   pins: string[];
   recent: string[];
@@ -89,6 +90,8 @@ export interface Unit {
 export interface Snapshot {
   settings: Settings;
   status: { running: boolean; mic: Unit; route: Unit; monitor: Unit; fault: boolean; recoveries: number };
+  /** Whether applications that use the default microphone hear Voxform. */
+  everywhere: { state: 'off' | 'waiting' | 'changed' } | { state: 'on'; device: string } | { state: 'failed'; message: string };
   library: number;
   sounds: number;
   drafting: boolean;
@@ -142,8 +145,9 @@ export interface About {
   platform: {
     os: 'windows' | 'macos' | 'linux';
     can_manage: boolean;
+    can_be_default: boolean;
     support: 'primary' | 'experimental' | 'untested';
-    providers: { name: string; url: string; licence: string; note: string }[];
+    providers: { name: string; url: string; licence: string; note: string; setup: boolean }[];
   };
   data_dir: string;
   pack_source: string;

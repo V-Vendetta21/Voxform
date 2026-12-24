@@ -12,7 +12,7 @@ import { Voices } from './pages/Voices';
 import { Welcome } from './pages/Welcome';
 import { Strip } from './Strip';
 import { IconButton } from './ui';
-import { trouble } from './words';
+import { everywhereNote, trouble } from './words';
 
 export const PAGES = {
   voices: { label: 'Voices', icon: 'voices', Page: Voices },
@@ -63,9 +63,10 @@ export function App() {
 
 /** Everything that went wrong, in one place above the strip. */
 export function Messages({ go }: { go?: Go }) {
-  const { status, notice } = useApp((s) => s.snap);
+  const snap = useApp((s) => s.snap);
+  const { status, notice } = snap;
   const problems = useApp((s) => s.problems);
-  const devices = [trouble('Microphone', status.mic), trouble('Route', status.route), trouble('Headphones', status.monitor)].filter((t) => t !== null);
+  const devices = [trouble('Microphone', status.mic), trouble('Route', status.route), trouble('Headphones', status.monitor), snap.everywhere.state === 'changed' ? everywhereNote(snap) : null].filter((t) => t !== null);
   return (
     <div className="messages" aria-live="polite">
       {status.fault && (

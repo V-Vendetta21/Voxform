@@ -55,7 +55,7 @@ the Timeline, and your game, call or stream hears it. No account, no cloud, no r
 
 ## Build from source
 
-You need [Rust](https://rustup.rs) 1.88 or newer and [Node.js](https://nodejs.org) 22 or newer.
+You need [Rust](https://rustup.rs) 1.89 or newer and [Node.js](https://nodejs.org) 22 or newer.
 
 **Windows** additionally needs the "Desktop development with C++" workload of the
 [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/).

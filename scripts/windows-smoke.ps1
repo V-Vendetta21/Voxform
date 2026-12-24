@@ -1,5 +1,7 @@
 # Installs the freshly built Windows installer for the current user, starts the app, and removes it again.
-# Meant for a throwaway machine such as a CI runner. It cannot judge sound: see docs/manual-test-checklist.md.
+# Meant for a throwaway machine such as a CI runner. After scripts/windows-sound.ps1 it also checks that the
+# installed app becomes the default microphone, and that the old one is back after a crash and an uninstall.
+# It cannot judge sound: see docs/manual-test-checklist.md.
 $ErrorActionPreference = 'Stop'
 $shots = New-Item -ItemType Directory -Force smoke
 $setup = Get-ChildItem target/release/bundle/nsis/*.exe | Select-Object -First 1
@@ -42,13 +44,47 @@ $second = Start-Process $exe -PassThru
 if (-not $second.WaitForExit(10000)) { throw 'A second copy kept running.' }
 Stop-Process $app -Force
 Start-Sleep 1
-# Voxform writes nothing before something changes, so the folder may not exist yet.
-New-Item -ItemType Directory -Force $data | Out-Null
 Set-Content (Join-Path $data 'keep.txt') 'mine'
+
+$cable = Get-PnpDevice -Class AudioEndpoint -Status OK -ErrorAction SilentlyContinue | Where-Object FriendlyName -eq 'CABLE Output (VB-Audio Virtual Cable)'
+if ($cable) {
+  Add-Type @'
+using System; using System.Runtime.InteropServices;
+[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Enumerator { }
+[ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IDevice { int Activate(); int OpenPropertyStore(); [PreserveSig] int GetId([MarshalAs(UnmanagedType.LPWStr)] out string id); }
+[ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IEnumerator { int EnumAudioEndpoints(); [PreserveSig] int GetDefaultAudioEndpoint(int flow, int role, out IDevice d); }
+public static class Mic { public static string Id(int role) { IDevice d; string id; ((IEnumerator)new Enumerator()).GetDefaultAudioEndpoint(1, role, out d); d.GetId(out id); return id; } }
+'@
+  # One name per role: ordinary programs, multimedia, communication.
+  function Default-Microphone { (0..2 | ForEach-Object { (Get-PnpDevice -InstanceId "SWD\MMDEVAPI\$([Mic]::Id($_))").FriendlyName } | Select-Object -Unique) -join ' + ' }
+  $mine = Default-Microphone
+  "Default microphone: $mine"
+  if ($mine -match 'CABLE|\+') { throw 'This needs one microphone that is not the cable.' }
+  $route = (Get-PnpDevice -Class AudioEndpoint -Status OK | Where-Object FriendlyName -match '^(Speakers|CABLE Input) \(VB-Audio Virtual Cable\)$').FriendlyName
+  @{ schema = 2; onboarded = $true; everywhere = $true; audio = @{ running = $true; input = @{ id = ''; name = $mine }; route = @{ id = ''; name = $route } } } |
+    ConvertTo-Json -Depth 5 | Set-Content (Join-Path $data 'settings.json')
+  $app = Start-Process $exe -PassThru
+  Start-Sleep 10
+  "With Voxform on: $(Default-Microphone)"
+  [System.Drawing.Graphics]::FromImage($img).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+  $img.Save("$shots/everywhere.png")
+  if ((Default-Microphone) -ne $cable.FriendlyName) { throw 'The installed app did not become the default microphone.' }
+  Stop-Process $app -Force
+  Start-Sleep 2
+  "After a crash: $(Default-Microphone)"
+  if (-not (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -ErrorAction SilentlyContinue).Voxform) { throw 'Nothing would put the microphone back at the next login.' }
+}
 
 $un = Join-Path $dir 'uninstall.exe'
 Start-Process $un -ArgumentList '/S' -Wait
 for ($i = 0; $i -lt 20 -and (Test-Path $exe); $i++) { Start-Sleep 1 }
 if (Test-Path $exe) { throw 'The program is still there after uninstalling.' }
 if (-not (Test-Path (Join-Path $data 'keep.txt'))) { throw 'Uninstalling deleted user data.' }
+if ($cable) {
+  "After uninstalling: $(Default-Microphone)"
+  if ((Default-Microphone) -ne $mine) { throw 'The old default microphone did not come back.' }
+  if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -ErrorAction SilentlyContinue).Voxform) { throw 'The entry for the next login is still there.' }
+}
 'Uninstalled. Settings and presets were kept.'

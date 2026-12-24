@@ -1,10 +1,13 @@
 //! What Voxform knows about virtual audio routes on each platform.
 //!
-//! Voxform itself never installs a driver. On Windows and macOS it recognises virtual cables that
-//! the user installed and tells them which endpoint to pick in other applications. On Linux the
-//! sound server can create a virtual microphone without a driver, so [`managed`] does that.
+//! Voxform has no driver of its own. On Windows and macOS it recognises virtual cables that the user
+//! installed and tells them which endpoint to pick in other applications. On Linux the sound server
+//! can create a virtual microphone without a driver, so [`managed`] does that. [`defaults`] can make
+//! either of them the system's default microphone while Voxform is on.
 
 use serde::Serialize;
+
+pub mod defaults;
 
 /// A playback endpoint whose audio comes back out of a recording endpoint.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -38,8 +41,9 @@ pub fn classify(output_name: &str) -> Option<VirtualRoute> {
     if n.contains("hi-fi cable input") {
         return hit("VB-Audio Hi-Fi Cable", &["hi-fi cable output"], false);
     }
-    // VB-CABLE also exposes a multichannel twin called "CABLE In 16ch".
-    if n.contains("cable input") || n.contains("cable in 16") {
+    // VB-CABLE also exposes a multichannel twin called "CABLE In 16 Ch". Windows names the playback
+    // side of a freshly installed one "Speakers (VB-Audio Virtual Cable)".
+    if n.contains("cable input") || n.contains("cable in 16") || n.ends_with("(vb-audio virtual cable)") {
         return hit("VB-CABLE", &["cable output"], false);
     }
     if n.contains("voicemeeter aux input") || n.contains("voicemeeter in 2") {
@@ -128,6 +132,8 @@ pub struct Provider {
     pub url: &'static str,
     pub licence: &'static str,
     pub note: &'static str,
+    /// Voxform can fetch the official package and open its setup.
+    pub setup: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -135,6 +141,8 @@ pub struct PlatformInfo {
     pub os: &'static str,
     /// Whether Voxform can create the virtual microphone itself.
     pub can_manage: bool,
+    /// Whether Voxform can become the system's default microphone while it is on.
+    pub can_be_default: bool,
     /// How far this platform has been tested by the project.
     pub support: &'static str,
     pub providers: Vec<Provider>,
@@ -145,19 +153,22 @@ pub fn info() -> PlatformInfo {
     return PlatformInfo {
         os: "windows",
         can_manage: false,
+        can_be_default: true,
         support: "primary",
         providers: vec![
             Provider {
                 name: "VB-CABLE",
                 url: "https://vb-audio.com/Cable/",
                 licence: "Donationware by VB-Audio, not part of Voxform",
-                note: "Adds one virtual cable. Run its setup as administrator and restart Windows afterwards.",
+                note: "Adds one virtual cable.",
+                setup: true,
             },
             Provider {
                 name: "Voicemeeter",
                 url: "https://vb-audio.com/Voicemeeter/",
                 licence: "Donationware by VB-Audio, not part of Voxform",
                 note: "A virtual mixer. Choose this if you already use it.",
+                setup: false,
             },
         ],
     };
@@ -165,16 +176,21 @@ pub fn info() -> PlatformInfo {
     return PlatformInfo {
         os: "macos",
         can_manage: false,
+        can_be_default: false,
         support: "untested",
         providers: vec![Provider {
             name: "BlackHole 2ch",
             url: "https://existential.audio/blackhole/",
             licence: "GPL-3.0, separate download",
             note: "Open-source loopback driver.",
+            setup: false,
         }],
     };
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    return PlatformInfo { os: "linux", can_manage: managed::available(), support: "experimental", providers: vec![] };
+    {
+        let pulse = managed::available();
+        PlatformInfo { os: "linux", can_manage: pulse, can_be_default: pulse, support: "experimental", providers: vec![] }
+    }
 }
 
 pub const MANAGED_SINK: &str = "voxform_route";
@@ -192,7 +208,7 @@ pub mod managed {
     use super::*;
     use std::process::Command;
 
-    fn pactl(args: &[&str]) -> Result<String, String> {
+    pub(crate) fn pactl(args: &[&str]) -> Result<String, String> {
         let out = Command::new("pactl").env("LC_ALL", "C").args(args).output().map_err(|e| {
             if e.kind() == std::io::ErrorKind::NotFound {
                 "pactl is not installed (package pulseaudio-utils)".to_string()
@@ -301,7 +317,9 @@ mod tests {
     fn pairs_cables_with_their_recording_side() {
         let cases = [
             ("CABLE Input (VB-Audio Virtual Cable)", "VB-CABLE", WIN_IN[1]),
-            ("CABLE In 16ch (VB-Audio Virtual Cable)", "VB-CABLE", WIN_IN[1]),
+            ("CABLE In 16 Ch (VB-Audio Virtual Cable)", "VB-CABLE", WIN_IN[1]),
+            // What Windows Server 2025 calls it right after the setup of October 2026.
+            ("Speakers (VB-Audio Virtual Cable)", "VB-CABLE", WIN_IN[1]),
             ("CABLE-A Input (VB-Audio Cable A)", "VB-CABLE", WIN_IN[2]),
             ("Voicemeeter Input (VB-Audio Voicemeeter VAIO)", "Voicemeeter", WIN_IN[3]),
         ];

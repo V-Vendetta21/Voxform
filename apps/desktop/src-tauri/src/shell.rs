@@ -70,6 +70,7 @@ pub fn run() {
             cmd::devices,
             cmd::create_route,
             cmd::remove_route,
+            cmd::set_up_cable,
             cmd::verify_route,
             cmd::clear_fault,
             cmd::cards,
@@ -151,8 +152,9 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("Voxform could not start");
     app.run(|h, e| {
+        // Also sent when the user logs out or shuts the computer down.
         if let tauri::RunEvent::Exit = e {
-            h.state::<Ctx>().app.flush();
+            h.state::<Ctx>().app.close();
         }
     });
 }

@@ -17,6 +17,21 @@ export function trouble(what: 'Microphone' | 'Route' | 'Headphones', u: Unit): s
   return `${name} ${REASONS[u.reason ?? 'failed']}`;
 }
 
+export function everywhereNote({ settings, everywhere: e }: Snapshot): string {
+  switch (e.state) {
+    case 'on':
+      return `On. Applications set to the default microphone now use “${e.device}”.`;
+    case 'waiting':
+      return settings.audio.running ? 'Starts as soon as the route is open.' : 'Starts when you turn the voice changer on.';
+    case 'changed':
+      return 'Another default microphone was chosen in the system settings, so applications may hear your real voice. Switch this off and on again to go back to Voxform.';
+    case 'failed':
+      return e.message;
+    default:
+      return '';
+  }
+}
+
 export function headline(s: Snapshot): string {
   const { audio } = s.settings;
   if (!audio.running) return 'Off. No device is open.';

@@ -1,6 +1,8 @@
 //! The one place where state changes. Every window, the tray and the hotkeys go through [`App`].
 
 use crate::{
+    cable,
+    everywhere::{self, Everywhere},
     hotkeys,
     library::{Card, Library, Origin},
     packs::{self, Fetch, Index},
@@ -15,7 +17,7 @@ use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
     sync::{Mutex, MutexGuard},
-    time::{SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use voxform_audio::{DeviceList, DeviceRef, Engine, Meters, Status, UnitState, Verification};
 pub use voxform_dsp::trace::Timeline;
@@ -24,7 +26,7 @@ use voxform_dsp::{
     stages::{StageSpec, STAGES},
     trace, Kind, Preset,
 };
-use voxform_platform::{self as platform, managed, PlatformInfo};
+use voxform_platform::{self as platform, defaults, managed, PlatformInfo};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -34,6 +36,8 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub struct Snapshot {
     pub settings: Settings,
     pub status: Status,
+    /// Whether applications that use the default microphone hear Voxform.
+    pub everywhere: everywhere::State,
     pub library: u64,
     pub sounds: u64,
     /// The Voice Lab is playing an unsaved draft instead of the selected voice.
@@ -76,7 +80,7 @@ struct Inner {
     notice: Option<String>,
     index: Option<Index>,
     unsaved: bool,
-    last: Option<(Status, bool)>,
+    last: Option<(Status, everywhere::State, bool)>,
 }
 
 pub struct App {
@@ -84,6 +88,11 @@ pub struct App {
     engine: Engine,
     dir: PathBuf,
     net: Box<dyn Fetch>,
+    /// Never lock this while holding `inner`.
+    everywhere: Mutex<Everywhere>,
+    /// Default devices from before a cable was set up, until they have been put back.
+    before_cable: Mutex<Option<(cable::Before, Instant)>>,
+    installing: Mutex<()>,
 }
 
 fn now() -> u64 {
@@ -142,6 +151,9 @@ impl App {
                 last: None,
             }),
             engine: Engine::new(),
+            everywhere: Mutex::new(Everywhere::new(dir.clone(), Box::new(defaults::System))),
+            before_cable: Mutex::new(cable::Before::load(&dir).map(|b| (b, Instant::now()))),
+            installing: Mutex::new(()),
             dir,
             net,
         };
@@ -158,6 +170,10 @@ impl App {
     fn lock(&self) -> MutexGuard<'_, Inner> {
         // A panic in one command must not take the whole app down with a poisoned lock.
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn everywhere(&self) -> MutexGuard<'_, Everywhere> {
+        self.everywhere.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     pub fn engine(&self) -> &Engine {
@@ -179,8 +195,10 @@ impl App {
     }
 
     pub fn snapshot(&self) -> Snapshot {
+        let everywhere = self.everywhere().state.clone();
         let i = self.lock();
         Snapshot {
+            everywhere,
             settings: i.settings.clone(),
             status: self.engine.status(),
             library: i.library.revision,
@@ -214,12 +232,16 @@ impl App {
         self.engine.meters()
     }
 
-    /// True when the audio status changed since the last call. Also writes pending settings.
+    /// Call this a few times a second. True when the audio status changed since the last call. Also
+    /// writes pending settings and looks after the system's default microphone.
     pub fn tick(&self) -> bool {
+        self.put_back_after_cable();
+        self.follow();
         self.flush();
         let s = self.engine.status();
+        let e = self.everywhere().state.clone();
         let mut i = self.lock();
-        let next = Some((s, i.draft.is_some()));
+        let next = Some((s, e, i.draft.is_some()));
         let changed = i.last != next;
         i.last = next;
         changed
@@ -520,6 +542,109 @@ impl App {
         managed::remove()
     }
 
+    /// Opens VB-Audio's setup for VB-CABLE. `Ok(false)` means that the cable is not there yet: the
+    /// setup was closed, or Windows has to restart first.
+    pub fn set_up_cable(&self) -> Res<bool> {
+        let _one = self.installing.try_lock().map_err(|_| "The setup is already open.")?;
+        let os = defaults::System;
+        if cable::find(&self.devices()).is_none() {
+            let zip = cable::fetch(self.net.as_ref())?;
+            let dir = std::env::temp_dir().join(format!("voxform-vb-cable-{}", std::process::id()));
+            let ran = cable::unpack(&zip, &dir).and_then(|setup| {
+                let before = cable::Before::note(&self.dir, &os)?;
+                *self.before_cable.lock().unwrap() = Some((before, Instant::now()));
+                defaults::run_elevated(&setup, "")
+            });
+            let _ = std::fs::remove_dir_all(&dir);
+            if ran != Ok(true) {
+                *self.before_cable.lock().unwrap() = None;
+                cable::Before::forget(&self.dir);
+                return ran.and(Err("The setup was not allowed to start, so nothing has changed.".into()));
+            }
+            let t = Instant::now();
+            while cable::find(&self.devices()).is_none() {
+                if t.elapsed() > Duration::from_secs(10) {
+                    return Ok(false);
+                }
+                std::thread::sleep(Duration::from_millis(500));
+            }
+        }
+        let list = self.devices();
+        if let Some((b, _)) = self.before_cable.lock().unwrap().take() {
+            b.restore(&self.dir, &os, &list);
+        }
+        let Some(d) = cable::find(&list) else { return Ok(false) };
+        self.change(|s| {
+            let usable = |r: &DeviceRef| list.outputs.iter().any(|o| o.virtual_route.is_some() && (o.id == r.id || o.name == r.name));
+            if !s.audio.route.as_ref().is_some_and(usable) {
+                s.audio.route = Some(DeviceRef { id: d.id.clone(), name: d.name.clone() });
+            }
+        });
+        Ok(true)
+    }
+
+    /// The cable may only appear after a restart of Windows.
+    fn put_back_after_cable(&self) {
+        let Ok(mut b) = self.before_cable.try_lock() else { return };
+        // While the setup is open, set_up_cable takes care of this.
+        if b.as_ref().is_none_or(|b| b.1.elapsed() < Duration::from_secs(3)) || self.installing.try_lock().is_err() {
+            return;
+        }
+        let list = self.devices();
+        if cable::find(&list).is_some() {
+            if let Some((b, _)) = b.take() {
+                b.restore(&self.dir, &defaults::System, &list);
+            }
+        } else if let Some(b) = b.as_mut() {
+            b.1 = Instant::now();
+        }
+    }
+
+    /// Keeps the system's default microphone in line with the settings.
+    fn follow(&self) {
+        let s = self.settings();
+        let mut e = self.everywhere();
+        let mic = s.audio.input.as_ref().map(|d| d.id.clone());
+        let route = s.audio.route.filter(|_| s.everywhere && s.audio.running);
+        let Some(route) = route else {
+            e.release(mic.as_deref());
+            e.state = if s.everywhere { everywhere::State::Waiting } else { everywhere::State::Off };
+            return;
+        };
+        let settled = e.settled(&route.id);
+        if settled && !e.due() {
+            return;
+        }
+        // A route that is lost for a moment changes nothing: silence is better than the real voice.
+        if !settled && self.engine.status().route.state != UnitState::Live {
+            e.state = everywhere::State::Waiting;
+            return;
+        }
+        let list = std::cell::LazyCell::new(|| self.devices());
+        let mut mic = mic;
+        if mic.is_none() {
+            if let Some(d) = e.real_microphone(&list) {
+                mic = Some(d.id.clone());
+                self.change(|s| s.audio.input = Some(DeviceRef { id: d.id.clone(), name: d.name.clone() }));
+                self.engine.settle();
+            }
+        }
+        if settled {
+            e.check(|| self.devices());
+            return;
+        }
+        let out = list.outputs.iter().find(|d| d.id == route.id).or_else(|| list.outputs.iter().find(|d| d.name == route.name));
+        let far = out.and_then(|o| o.capture.as_ref()).and_then(|c| list.inputs.iter().find(|i| i.name == *c));
+        e.take(&route.id, far.map(|d| (d.id.as_str(), d.name.as_str())), mic.as_deref(), &list);
+    }
+
+    /// For the end of the program: the old default microphone comes back and settings are written.
+    pub fn close(&self) {
+        let mic = self.settings().audio.input.map(|d| d.id);
+        self.everywhere().close(mic.as_deref());
+        self.flush();
+    }
+
     pub fn verify_route(&self) -> Verification {
         self.engine.settle();
         self.engine.verify_route()
@@ -696,6 +821,6 @@ impl Inner {
 
 impl Drop for App {
     fn drop(&mut self) {
-        self.flush();
+        self.close();
     }
 }

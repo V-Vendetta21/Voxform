@@ -6,7 +6,7 @@ default-members = ["engine/dsp", "engine/platform", "engine/audio", "engine/cli"
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.89"
 license = "MIT"
 repository = "https://github.com/V-Vendetta21/Voxform"
 

@@ -39,6 +39,7 @@ commands! {
     devices(c) -> DeviceList { Ok(c.app.devices()) }
     create_route(c) -> () { c.app.create_route() }
     remove_route(c) -> () { c.app.remove_route() }
+    set_up_cable(c) -> bool { c.app.set_up_cable() }
     verify_route(c) -> Verification { Ok(c.app.verify_route()) }
     clear_fault(c) -> () { c.app.engine().clear_fault(); Ok(()) }
 

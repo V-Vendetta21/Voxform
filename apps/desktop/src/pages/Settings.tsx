@@ -2,7 +2,7 @@ import { Mark, Segmented } from '@voxform/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { Go } from '../App';
 import { call, patch, report, setNews, useApp, useLive, useMeters, useMeterValue, useSettings } from '../api';
-import { backup, GetRoute, MicChoice, MonitorChoice, RouteChoice, useDevices, Verify } from '../devices';
+import { backup, EverywhereSwitch, GetRoute, MicChoice, MonitorChoice, RouteChoice, useDevices, Verify } from '../devices';
 import { Shortcut } from '../Shortcut';
 import type { About, Meters, News, Snapshot, Unit } from '../types';
 import { Button, db, Dialog, percent, Row, Slider, Toggle } from '../ui';
@@ -62,6 +62,7 @@ function Audio() {
         <h2>Route to other applications</h2>
         <RouteChoice devices={devices} />
         <GetRoute devices={devices} reload={reload} />
+        <EverywhereSwitch />
         <Verify />
         <Slider label="Output level" value={out} min={-24} max={12} reset={0} format={db} hint="A limiter behind this control prevents distortion." onChange={setOut} />
         <h2>Delay</h2>

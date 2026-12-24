@@ -50,6 +50,7 @@ export function snapshot(): Snapshot {
         running: false, input: null, input_channel: 'mix', route: null, monitor_device: null, monitor: false, monitor_level: 0.7, latency: 'balanced', trim_db: 0, output_db: 0, sound_level: 0.8, bypass: false, muted: false,
         cleanup: { low_cut: true, low_cut_hz: 80, denoise: 0, gate: false, gate_db: -48, eq_low: 0, eq_mid: 0, eq_high: 0, compress: 0, clarity: false },
       },
+      everywhere: false,
       active: { voice: 'core.transparent', intensity: 1, age: 30, space: null, space_intensity: 1 },
       pins: ['core.deep'],
       recent: [],
@@ -60,6 +61,7 @@ export function snapshot(): Snapshot {
       updates: { automatic: false, channel: 'stable', last_check: null },
     },
     status: { running: false, mic: off, route: off, monitor: off, fault: false, recoveries: 0 },
+    everywhere: { state: 'off' },
     library: 1,
     sounds: 1,
     drafting: false,
@@ -113,7 +115,7 @@ export function backend(label = 'main'): Backend {
       case 'snapshot':
         return b.snap;
       case 'about':
-        return { version: '0.1.0', platform: { os: 'windows', can_manage: false, support: 'primary', providers: [{ name: 'VB-CABLE', url: 'https://vb-audio.com/Cable/', licence: 'Donationware', note: '' }] }, data_dir: '/data', pack_source: 'https://example.invalid/', stages: STAGES, actions: [['bypass', 'Bypass on or off', 'Ctrl+Shift+F9'], ['mute', 'Mute', 'Ctrl+Shift+F10']] };
+        return { version: '0.1.0', platform: { os: 'windows', can_manage: false, can_be_default: true, support: 'primary', providers: [{ name: 'VB-CABLE', url: 'https://vb-audio.com/Cable/', licence: 'Donationware', note: '', setup: true }, { name: 'Voicemeeter', url: 'https://vb-audio.com/Voicemeeter/', licence: 'Donationware', note: '', setup: false }] }, data_dir: '/data', pack_source: 'https://example.invalid/', stages: STAGES, actions: [['bypass', 'Bypass on or off', 'Ctrl+Shift+F9'], ['mute', 'Mute', 'Ctrl+Shift+F10']] };
       case 'cards':
         return CARDS;
       case 'board':

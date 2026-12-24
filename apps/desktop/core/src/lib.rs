@@ -2,6 +2,8 @@
 //! as plain Rust. The Tauri shell in `../src-tauri` only forwards commands and events.
 
 pub mod app;
+pub mod cable;
+pub mod everywhere;
 pub mod hotkeys;
 pub mod library;
 pub mod packs;

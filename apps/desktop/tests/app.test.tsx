@@ -206,9 +206,49 @@ describe('Settings', () => {
     await open();
     await nav('Settings');
     expect(await screen.findByText(/No virtual cable was found/)).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: 'VB-CABLE' }));
+    await user.click(screen.getByRole('button', { name: 'www.vb-cable.com' }));
     expect(b.last('open_link')).toEqual({ url: 'https://vb-audio.com/Cable/' });
+    await user.click(screen.getByRole('button', { name: 'Voicemeeter' }));
+    expect(b.last('open_link')).toEqual({ url: 'https://vb-audio.com/Voicemeeter/' });
     expect((screen.getByRole('button', { name: 'Test the route' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe('All applications', () => {
+  const cable = { id: 'c', name: 'Speakers (VB-Audio Virtual Cable)', is_default: false, virtual_route: 'VB-CABLE', capture: 'CABLE Output', loopback: false, managed: false };
+
+  test('the cable is set up only on request, and a restart is explained', async () => {
+    let finish = (_: boolean) => {};
+    await open((b) => (b.answers.set_up_cable = () => new Promise((r) => (finish = r))));
+    await nav('Settings');
+    const start = await screen.findByRole('button', { name: 'Set up VB-CABLE' });
+    expect(b.last('set_up_cable')).toBeUndefined();
+    await user.click(start);
+    expect(await screen.findByText(/choose “Install Driver”/)).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Waiting for the setup…' }) as HTMLButtonElement).disabled).toBe(true);
+    finish(false);
+    expect(await screen.findByText(/restart your computer/)).toBeTruthy();
+    b.answers.devices = () => ({ inputs: [], outputs: [cable] });
+    await user.click(screen.getByRole('button', { name: 'Set up VB-CABLE' }));
+    finish(true);
+    expect(await screen.findByText(/VB-CABLE is ready/)).toBeTruthy();
+    expect(screen.queryByText(/No virtual cable was found/)).toBeNull();
+  });
+
+  test('the switch says what is really the case', async () => {
+    await open();
+    await nav('Settings');
+    await user.click(await screen.findByRole('switch', { name: /Use Voxform in all applications/ }));
+    expect(b.last('patch')).toEqual({ patch: { everywhere: true } });
+    await b.push({ everywhere: { state: 'waiting' } });
+    expect(screen.getByText('Starts when you turn the voice changer on.')).toBeTruthy();
+    await b.push({ everywhere: { state: 'on', device: 'CABLE Output' } });
+    expect(screen.getByText(/now use “CABLE Output”/)).toBeTruthy();
+    await b.push({ everywhere: { state: 'changed' } });
+    // Next to the switch, and above the strip on every page.
+    expect(screen.getAllByText(/may hear your real voice/)).toHaveLength(2);
+    await nav('Voices');
+    expect(screen.getByText(/may hear your real voice/)).toBeTruthy();
   });
 });
 

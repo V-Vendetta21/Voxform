@@ -16,6 +16,8 @@ pub struct Settings {
     pub schema: u32,
     pub onboarded: bool,
     pub audio: EngineConfig,
+    /// While the voice changer is on, its virtual microphone is the system's default one.
+    pub everywhere: bool,
     pub active: Active,
     /// Pinned presets in overlay order. The first ones have hotkeys.
     pub pins: Vec<String>,
@@ -113,6 +115,7 @@ impl Default for Settings {
             schema: SCHEMA,
             onboarded: false,
             audio: EngineConfig::default(),
+            everywhere: false,
             active: Active::default(),
             pins: ["core.deep", "core.storyteller", "core.android", "core.hologram", "core.abyss"].map(String::from).to_vec(),
             recent: vec![],
