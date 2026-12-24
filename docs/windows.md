@@ -94,7 +94,8 @@ Credentials belong into the repository secrets, never into the repository.
 
 - Installs for the current user, without administrator rights, into `%LOCALAPPDATA%\Voxform`.
 - Fetches Microsoft's WebView2 runtime from Microsoft if the computer does not have it. Windows 11 does.
-- Installs no driver and no service. The cable is a separate step inside the app. It adds itself to startup only if you switch that on in the app.
+- Installs no driver and no service. The cable is a separate step inside the app. Voxform adds itself to
+  startup only if you switch that on.
 
 Uninstalling removes the program. Your settings, presets and sounds stay in
 `%APPDATA%\io.github.v-vendetta21.voxform` unless you tick the box that deletes them. Virtual cables are

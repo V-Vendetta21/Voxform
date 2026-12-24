@@ -187,7 +187,7 @@ function Privacy() {
           </li>
           <li>
             <h3>No telemetry</h3>
-            <p>The app reports nothing. It goes online only when you look for new voices, or if you turn on a daily check.</p>
+            <p>The app reports nothing. It goes online only when you look for new voices or let it fetch VB-CABLE, or if you turn on a daily check.</p>
           </li>
           <li>
             <h3>No microphone without you</h3>
