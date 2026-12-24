@@ -1,0 +1,27 @@
+# Temporary: which sound devices does a Windows runner have after VB-CABLE? Removed again right after.
+name: Explore
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: read
+jobs:
+  sound:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - shell: pwsh
+        run: |
+          function List($t) { "== $t"; Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | Format-Table Status, FriendlyName, InstanceId -AutoSize | Out-String -Width 250; Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Format-Table Status, FriendlyName -AutoSize | Out-String -Width 200 }
+          Get-Service audiosrv, AudioEndpointBuilder | Format-Table Name, Status, StartType
+          Set-Service audiosrv -StartupType Automatic; Start-Service audiosrv
+          List 'before'
+          curl.exe -sSfo pack.zip https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip
+          (Get-FileHash pack.zip).Hash
+          Expand-Archive pack.zip x
+          Get-AuthenticodeSignature x\VBCABLE_Setup_x64.exe, x\vbaudio_cable64_win10.cat, x\vbaudio_cable64_win10.sys | Format-List Path, Status, SignerCertificate
+          $p = Start-Process x\VBCABLE_Setup_x64.exe -ArgumentList '-i','-h' -PassThru
+          "ended: $($p.WaitForExit(90000)) code $($p.ExitCode)"
+          Start-Sleep 5
+          List 'after VB-CABLE'
+          Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -match 'VB|CABLE' | Format-List DisplayName, UninstallString, Publisher
