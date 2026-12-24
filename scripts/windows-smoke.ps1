@@ -34,7 +34,8 @@ $second = Start-Process $exe -PassThru
 if (-not $second.WaitForExit(10000)) { throw 'A second copy kept running.' }
 Stop-Process $app -Force
 Start-Sleep 1
-if (-not (Test-Path $data)) { throw "No settings folder at $data" }
+# Voxform writes nothing before something changes, so the folder may not exist yet.
+New-Item -ItemType Directory -Force $data | Out-Null
 Set-Content (Join-Path $data 'keep.txt') 'mine'
 
 $un = Join-Path $dir 'uninstall.exe'

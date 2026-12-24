@@ -52,30 +52,6 @@ pub struct About {
     pub actions: Vec<(&'static str, &'static str, &'static str)>,
 }
 
-/// One curve of the Timeline graph.
-#[derive(Clone, Debug, Serialize)]
-pub struct Curve {
-    pub key: String,
-    pub label: &'static str,
-    pub unit: &'static str,
-    pub help: &'static str,
-    pub min: f32,
-    pub max: f32,
-    /// One value per year of [`CURVE_FROM`]`..=100`.
-    pub values: Vec<f32>,
-}
-
-pub const CURVE_FROM: u32 = 10;
-
-#[derive(Clone, Debug, Serialize)]
-pub struct Timeline {
-    pub id: String,
-    pub anchors: Vec<(f32, String)>,
-    pub curves: Vec<Curve>,
-    /// The reference vowel at every fifth year.
-    pub traces: Vec<(u32, Vec<i8>)>,
-}
-
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct News {
     pub index: Index,
@@ -510,36 +486,12 @@ impl App {
         Preset::parse(&p.to_string()).map(|p| trace::trace(&p)).map_err(|e| e.first().map(|i| i.to_string()).unwrap_or_default())
     }
 
-    pub fn timeline(&self, id: &str) -> Res<Timeline> {
+    pub fn timeline(&self, id: &str) -> Res<trace::Timeline> {
         let t = self.preset(id)?;
         if t.kind != Kind::Timeline {
             return Err("Not a timeline preset.".into());
         }
-        let years: Vec<Preset> = (CURVE_FROM..=100).map(|a| t.at_age(a as f32)).collect();
-        let mut keys: Vec<&String> = t.anchors.iter().flat_map(|a| a.params.keys()).collect();
-        keys.sort();
-        keys.dedup();
-        let curves = keys
-            .into_iter()
-            .filter_map(|key| {
-                let (s, p) = key.split_once('.')?;
-                let ps = &voxform_dsp::stages::spec(s)?.params.iter().find(|x| x.id == p)?;
-                let values = years
-                    .iter()
-                    .map(|y| match y.chain.iter().find(|d| d.stage == s).and_then(|d| d.params.get(p)) {
-                        Some(voxform_dsp::preset::ParamValue::Number(n)) => *n,
-                        _ => ps.default,
-                    })
-                    .collect();
-                Some(Curve { key: key.clone(), label: ps.label, unit: ps.unit, help: ps.help, min: ps.min, max: ps.max, values })
-            })
-            .collect();
-        Ok(Timeline {
-            id: t.id.clone(),
-            anchors: t.anchors.iter().map(|a| (a.age, a.label.clone())).collect(),
-            curves,
-            traces: (CURVE_FROM..=100).step_by(5).map(|a| (a, trace::trace(&t.at_age(a as f32)))).collect(),
-        })
+        Ok(trace::timeline(&t))
     }
 
     // Routing

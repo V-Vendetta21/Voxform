@@ -1,4 +1,4 @@
-<h1><img src="packages/ui/src/brand/icon.svg" width="40" alt="" align="top"> Voxform</h1>
+<h1><img src="packages/ui/brand/icon.svg" width="40" alt="" align="top"> Voxform</h1>
 
 A free, open-source voice changer that works live, on your own computer. Pick a voice, a place or a point on
 the Timeline, and your game, call or stream hears it. No account, no cloud, no recordings.

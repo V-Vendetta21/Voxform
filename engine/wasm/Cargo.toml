@@ -1,8 +1,16 @@
 [package]
 name = "voxform-wasm"
+description = "Voxform's voice engine for the demo on the website"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
 
 [dependencies]
+voxform-dsp = { path = "../dsp", default-features = false }
+serde_json.workspace = true

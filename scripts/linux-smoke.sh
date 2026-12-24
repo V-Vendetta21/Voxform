@@ -25,6 +25,6 @@ HOME=$home XDG_DATA_HOME=$home/data XDG_CONFIG_HOME=$home/config XDG_RUNTIME_DIR
 package=$(dpkg-deb -f "$deb" Package)
 $sudo apt-get remove -y "$package" >/dev/null
 ! command -v voxform-desktop || { echo 'The program is still there after removal.'; exit 1; }
-test -d "$home/data/io.github.v-vendetta21.voxform"
+test -d "$home/data/io.github.v-vendetta21.voxform" # made by the web view at the first start
 echo 'Removed. Settings were kept.'
 rm -rf "$home"

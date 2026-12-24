@@ -4801,6 +4801,10 @@ dependencies = [
 [[package]]
 name = "voxform-wasm"
 version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "voxform-dsp",
+]
 
 [[package]]
 name = "vswhom"

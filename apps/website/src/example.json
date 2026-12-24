@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "yourname.night-train",
+  "version": "1.0.0",
+  "name": "Night Train",
+  "description": "A tired announcement, two carriages away.",
+  "category": "cinematic",
+  "engine": 1,
+  "author": "Your name",
+  "license": "CC0-1.0",
+  "chain": [
+    { "stage": "voice", "params": { "pitch": -2, "formant": -1 } },
+    { "stage": "filter", "params": { "low_cut": 300, "high_cut": 3200 } },
+    { "stage": "echo", "params": { "time": 140, "mix": 0.2 } }
+  ]
+}

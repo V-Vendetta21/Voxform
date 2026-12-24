@@ -104,6 +104,59 @@ fn scale(p: &[f32]) -> Vec<i8> {
     p.iter().map(|v| (v / top * 100.0).round() as i8).collect()
 }
 
+/// One curve of the Timeline graph.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct Curve {
+    pub key: String,
+    pub label: &'static str,
+    pub unit: &'static str,
+    pub help: &'static str,
+    pub min: f32,
+    pub max: f32,
+    /// One value per year of [`CURVE_FROM`]`..=100`.
+    pub values: Vec<f32>,
+}
+
+pub const CURVE_FROM: u32 = 10;
+
+/// Everything needed to draw a Timeline preset.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct Timeline {
+    pub id: String,
+    pub anchors: Vec<(f32, String)>,
+    pub curves: Vec<Curve>,
+    /// The reference vowel at every fifth year.
+    pub traces: Vec<(u32, Vec<i8>)>,
+}
+
+pub fn timeline(t: &Preset) -> Timeline {
+    let years: Vec<Preset> = (CURVE_FROM..=100).map(|a| t.at_age(a as f32)).collect();
+    let mut keys: Vec<&String> = t.anchors.iter().flat_map(|a| a.params.keys()).collect();
+    keys.sort();
+    keys.dedup();
+    let curves = keys
+        .into_iter()
+        .filter_map(|key| {
+            let (s, p) = key.split_once('.')?;
+            let ps = crate::stages::spec(s)?.params.iter().find(|x| x.id == p)?;
+            let values = years
+                .iter()
+                .map(|y| match y.chain.iter().find(|d| d.stage == s).and_then(|d| d.params.get(p)) {
+                    Some(crate::preset::ParamValue::Number(n)) => *n,
+                    _ => ps.default,
+                })
+                .collect();
+            Some(Curve { key: key.clone(), label: ps.label, unit: ps.unit, help: ps.help, min: ps.min, max: ps.max, values })
+        })
+        .collect();
+    Timeline {
+        id: t.id.clone(),
+        anchors: t.anchors.iter().map(|a| (a.age, a.label.clone())).collect(),
+        curves,
+        traces: (CURVE_FROM..=100).step_by(5).map(|a| (a, trace(&t.at_age(a as f32)))).collect(),
+    }
+}
+
 /// Cost of a preset on this machine.
 #[derive(Clone, Copy, Debug, serde::Serialize)]
 pub struct Cost {
