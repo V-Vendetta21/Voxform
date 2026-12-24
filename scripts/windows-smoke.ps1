@@ -30,7 +30,8 @@ $e = New-Object Edges
 if (-not [Win]::GetWindowRect($app.MainWindowHandle, [ref]$e)) { throw 'The size of the window is unknown.' }
 $area = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
 "Window: $($e.R - $e.L) x $($e.B - $e.T) at $($e.L), $($e.T); usable screen: $($area.Width) x $($area.Height)"
-if (($e.R - $e.L) -gt $area.Width + 16 -or ($e.B - $e.T) -gt $area.Height + 16) { throw 'The window is larger than the usable screen.' }
+# Windows counts an invisible frame of 8 pixels on the left, the right and below.
+if ($e.L + 8 -lt $area.Left -or $e.T -lt $area.Top -or $e.R - 8 -gt $area.Right -or $e.B - 8 -gt $area.Bottom) { throw 'Part of the window is off the usable screen.' }
 $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
 [System.Drawing.Graphics]::FromImage($img).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)

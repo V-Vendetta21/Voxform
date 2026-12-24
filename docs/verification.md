@@ -42,7 +42,8 @@ separate program records from **Voxform Microphone**, just as a call would. Veri
 
 Voices that shift pitch add up to 17 ms, plus 1.5 ms for the limiter. Real devices add their own delay.
 
-Ten minutes with Cosmic and Grand Hall, while the machine was also compiling: one interruption, load 11 %.
+Ten minutes with Cosmic and Grand Hall, while two other programs kept a core busy each: two interruptions of
+together 27 ms, load 11 %.
 
 With twelve busy programs on the four cores, ten recordings of 12 seconds: six without a gap, four with one or
 two gaps, the longest 8 ms. Voxform does not ask for real-time priority on Linux, so a machine without any
