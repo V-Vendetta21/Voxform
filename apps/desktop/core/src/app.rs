@@ -18,6 +18,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 use voxform_audio::{DeviceList, DeviceRef, Engine, Meters, Status, UnitState, Verification};
+pub use voxform_dsp::trace::Timeline;
 use voxform_dsp::{
     preset::Issue,
     stages::{StageSpec, STAGES},
@@ -486,7 +487,7 @@ impl App {
         Preset::parse(&p.to_string()).map(|p| trace::trace(&p)).map_err(|e| e.first().map(|i| i.to_string()).unwrap_or_default())
     }
 
-    pub fn timeline(&self, id: &str) -> Res<trace::Timeline> {
+    pub fn timeline(&self, id: &str) -> Res<Timeline> {
         let t = self.preset(id)?;
         if t.kind != Kind::Timeline {
             return Err("Not a timeline preset.".into());

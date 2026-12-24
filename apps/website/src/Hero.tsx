@@ -40,7 +40,10 @@ export function Hero() {
           </button>
         </div>
         <p className="fine">
-          Left, a spoken “ah”. Right, the same sound as {nameOf(demo.voice, demo.age)}, drawn from what the Voxform engine really puts out. Drag the crossing to compare.
+          {demo.state === 'on'
+            ? 'The height is the loudness you hear, before and after the engine. The shape inside is a spoken “ah”.'
+            : `Left, a spoken “ah”. Right, the same sound as ${nameOf(demo.voice, demo.age)}, drawn from what the Voxform engine really puts out.`}{' '}
+          Drag the crossing to compare.
         </p>
         <Microphone />
         {demo.error && (
