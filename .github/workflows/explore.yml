@@ -1,4 +1,4 @@
-# Temporary: which sound devices does a Windows runner have after VB-CABLE? Removed again right after.
+# Temporary. Removed again right after.
 name: Explore
 on:
   push:
@@ -12,16 +12,26 @@ jobs:
     steps:
       - shell: pwsh
         run: |
-          function List($t) { "== $t"; Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | Format-Table Status, FriendlyName, InstanceId -AutoSize | Out-String -Width 250; Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Format-Table Status, FriendlyName -AutoSize | Out-String -Width 200 }
-          Get-Service audiosrv, AudioEndpointBuilder | Format-Table Name, Status, StartType
-          Set-Service audiosrv -StartupType Automatic; Start-Service audiosrv
-          List 'before'
+          function List($t) { "== $t"; Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | Format-Table Status, FriendlyName, InstanceId -AutoSize | Out-String -Width 250 }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Shot($n) { $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\shots\$n.png") }
+          mkdir shots | Out-Null
           curl.exe -sSfo pack.zip https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip
-          (Get-FileHash pack.zip).Hash
           Expand-Archive pack.zip x
-          Get-AuthenticodeSignature x\VBCABLE_Setup_x64.exe, x\vbaudio_cable64_win10.cat, x\vbaudio_cable64_win10.sys | Format-List Path, Status, SignerCertificate
-          $p = Start-Process x\VBCABLE_Setup_x64.exe -ArgumentList '-i','-h' -PassThru
-          "ended: $($p.WaitForExit(90000)) code $($p.ExitCode)"
-          Start-Sleep 5
-          List 'after VB-CABLE'
-          Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -match 'VB|CABLE' | Format-List DisplayName, UninstallString, Publisher
+          $p = Start-Process x\VBCABLE_Setup_x64.exe -PassThru
+          Start-Sleep 6; Shot 'setup'
+          Add-Type 'using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices; public static class W { delegate bool P(IntPtr h, IntPtr l); [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, P p, IntPtr l); [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n); [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n); public static List<string> Kids(IntPtr h) { var r = new List<string>(); EnumChildWindows(h, (c, l) => { var a = new StringBuilder(200); var b = new StringBuilder(200); GetWindowText(c, a, 200); GetClassName(c, b, 200); r.Add(c + " " + b + ": " + a); return true; }, IntPtr.Zero); return r; } }'
+          $p.Refresh(); "window '$($p.MainWindowTitle)'"; [W]::Kids($p.MainWindowHandle)
+          Stop-Process $p -Force
+          (Start-Process x\VBCABLE_Setup_x64.exe -ArgumentList '-i','-h' -PassThru).WaitForExit(90000)
+          Start-Sleep 3; List 'after VB-CABLE'
+          curl.exe -sSfLo vm.exe https://download.vb-audio.com/Download_CABLE/VoicemeeterSetup_v1122.zip; "voicemeeter download: $LASTEXITCODE"
+          curl.exe -sSf https://vb-audio.com/Voicemeeter/ -o page.html
+          $u = [regex]::Matches((Get-Content page.html -Raw), 'https?://download[^"]+oicemeeter[^"]+') | ForEach-Object Value | Select-Object -Unique; $u
+          $z = $u | Where-Object { $_ -match 'exe$|zip$' } | Select-Object -First 1
+          curl.exe -sSfLo vm.bin $z
+          if ($z -match 'zip$') { Copy-Item vm.bin vm.zip; Expand-Archive vm.zip vm; $s = Get-ChildItem vm -Recurse -Filter *.exe | Select-Object -First 1 } else { Copy-Item vm.bin vms.exe; $s = Get-Item vms.exe }
+          "running $s"; $q = Start-Process $s.FullName -ArgumentList '-i','-h' -PassThru; "ended $($q.WaitForExit(120000))"
+          Start-Sleep 5; Shot 'after'; List 'after Voicemeeter'
+      - uses: actions/upload-artifact@v7
+        with: { name: shots, path: shots/* }
