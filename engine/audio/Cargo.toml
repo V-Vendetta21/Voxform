@@ -1,8 +1,24 @@
 [package]
 name = "voxform-audio"
+description = "Live audio for Voxform: device streams, clock-drift correction, recovery and the soundboard"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
+voxform-dsp.workspace = true
+voxform-platform.workspace = true
+serde.workspace = true
+rtrb = "0.3.6"
+symphonia = { version = "0.6.1", default-features = false, features = ["opt-simd", "wav", "aiff", "pcm", "adpcm", "mp3", "flac", "ogg", "vorbis", "isomp4", "aac"] }
+
+[target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
+cpal = { version = "0.18.2", features = ["realtime"] }
+
+[target.'cfg(not(any(target_os = "windows", target_os = "macos")))'.dependencies]
+cpal = { version = "0.18.2", features = ["pulseaudio", "realtime"] }
+
+[dev-dependencies]
+serde_json.workspace = true

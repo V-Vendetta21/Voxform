@@ -535,9 +535,7 @@ impl Stage for VoiceStage {
         for x in buf.iter_mut() {
             self.ring[self.t as usize & self.mask] = *x;
             self.t += 1;
-            if self.tracker.push(*x) {
-                self.track_marks();
-            } else if self.tracker.voiced && self.t & 31 == 0 {
+            if self.tracker.push(*x) || (self.tracker.voiced && self.t & 31 == 0) {
                 self.track_marks();
             }
             let dry = self.at(self.t as i64 - 1 - self.delay as i64);
@@ -547,6 +545,7 @@ impl Stage for VoiceStage {
             }
             let now = self.t as f64;
             let mut sum = 0.0;
+            #[allow(clippy::needless_range_loop)]
             for li in 0..3 {
                 if li > 0 && levels[li] < 1e-4 {
                     // Keep silent layers in step so they start aligned when raised.

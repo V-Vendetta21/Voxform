@@ -22,11 +22,18 @@ opt-level = 3
 lto = "thin"
 codegen-units = 4
 
-# Tests run DSP over seconds of audio; unoptimised float loops make that slow.
+# Unoptimised audio code is too slow for its deadlines, dependencies included: the PulseAudio
+# client alone clears a megabyte per read, which causes dropouts in a plain debug build.
+[profile.dev.package."*"]
+opt-level = 2
 [profile.dev.package.voxform-dsp]
 opt-level = 3
 [profile.test.package.voxform-dsp]
 opt-level = 3
+[profile.dev.package.voxform-audio]
+opt-level = 2
+[profile.test.package.voxform-audio]
+opt-level = 2
 
 [profile.wasm]
 inherits = "release"
