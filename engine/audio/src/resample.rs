@@ -245,10 +245,15 @@ mod tests {
         }
         let n = y.len() as f64;
         let (s, c) = (2.0 * s / n, 2.0 * c / n);
-        let e: f64 = y.iter().enumerate().map(|(i, v)| {
-            let p = 2.0 * std::f64::consts::PI * hz * i as f64 / sr;
-            (*v as f64 - s * p.sin() - c * p.cos()).powi(2)
-        }).sum::<f64>() / n;
+        let e: f64 = y
+            .iter()
+            .enumerate()
+            .map(|(i, v)| {
+                let p = 2.0 * std::f64::consts::PI * hz * i as f64 / sr;
+                (*v as f64 - s * p.sin() - c * p.cos()).powi(2)
+            })
+            .sum::<f64>()
+            / n;
         10.0 * (e / 0.5).max(1e-20).log10()
     }
 
@@ -300,7 +305,9 @@ mod tests {
 
     #[test]
     fn follows_a_drifting_clock_without_gaps() {
-        for (ppm, i, o) in [(300.0, 480, 480), (-300.0, 480, 480), (50.0, 441, 480), (-120.0, 1024, 480), (80.0, 480, 1024), (0.0, 128, 960)] {
+        for (ppm, i, o) in
+            [(300.0, 480, 480), (-300.0, 480, 480), (50.0, 441, 480), (-120.0, 1024, 480), (80.0, 480, 1024), (0.0, 128, 960)]
+        {
             let (bad, lo, hi) = simulate(ppm, i, o, 0.0015, 90.0);
             assert_eq!(bad, 0, "{ppm} ppm, {i} in, {o} out: {bad} interruptions");
             let ideal = (i + o) as f32 / 48.0 + 4.3;

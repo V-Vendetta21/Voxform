@@ -40,7 +40,11 @@ impl Fetch for Https {
             ureq::Error::StatusCode(c) => format!("The server answered with error {c}. Try again later."),
             _ => "Could not reach GitHub. Installed voices keep working offline.".to_string(),
         })?;
-        r.body_mut().with_config().limit(limit).read_to_vec().map_err(|_| "The download was interrupted or larger than allowed.".to_string())
+        r.body_mut()
+            .with_config()
+            .limit(limit)
+            .read_to_vec()
+            .map_err(|_| "The download was interrupted or larger than allowed.".to_string())
     }
 }
 
@@ -124,7 +128,11 @@ pub fn parse_index(bytes: &[u8]) -> Res<Index> {
     }
     // One odd entry must not hide the others.
     i.packs.retain(|p| {
-        plain(&p.id) && p.bytes > 0 && p.bytes <= MAX_PACK && p.sha256.len() == 64 && p.file.strip_prefix("packs/").and_then(|f| f.strip_suffix(".json")).is_some_and(plain)
+        plain(&p.id)
+            && p.bytes > 0
+            && p.bytes <= MAX_PACK
+            && p.sha256.len() == 64
+            && p.file.strip_prefix("packs/").and_then(|f| f.strip_suffix(".json")).is_some_and(plain)
     });
     let trusted = |r: &AppRelease| r.url.starts_with("https://github.com/V-Vendetta21/Voxform/releases/");
     i.app.stable = i.app.stable.filter(trusted);

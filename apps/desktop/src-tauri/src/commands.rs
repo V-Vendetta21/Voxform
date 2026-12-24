@@ -21,7 +21,7 @@ macro_rules! commands {
     ($($(#[$m:meta])* $name:ident($c:ident $(, $a:ident: $t:ty)*) -> $r:ty $b:block)*) => {
         $($(#[$m])* #[tauri::command]
         pub async fn $name(h: AppHandle, $c: S<'_> $(, $a: $t)*) -> Res<$r> {
-            let r: Res<$r> = (|| $b)();
+            let r: Res<$r> = $b;
             shell::sync(&h);
             r
         })*
@@ -31,7 +31,7 @@ macro_rules! commands {
 commands! {
     snapshot(c) -> Snapshot { Ok(c.app.snapshot()) }
     about(c) -> About { Ok(c.app.about()) }
-    patch(c, patch: Value) -> () { c.app.patch(patch.clone()) }
+    patch(c, patch: Value) -> () { c.app.patch(patch) }
     action(c, name: String) -> () { c.app.action(&name) }
     select(c, id: String) -> () { c.app.select(&id) }
     dismiss_notice(c) -> () { c.app.dismiss_notice(); Ok(()) }
@@ -45,17 +45,17 @@ commands! {
     cards(c) -> Vec<Card> { Ok(c.app.cards()) }
     preset(c, id: String) -> dsp::Preset { c.app.preset(&id) }
     timeline(c, id: String) -> Timeline { c.app.timeline(&id) }
-    draft(c, preset: Option<Value>) -> Vec<dsp::preset::Issue> { Ok(c.app.draft(preset.clone())) }
-    save_preset(c, preset: Value, select: bool) -> String { c.app.save_preset(preset.clone(), select) }
+    draft(c, preset: Option<Value>) -> Vec<dsp::preset::Issue> { Ok(c.app.draft(preset)) }
+    save_preset(c, preset: Value, select: bool) -> String { c.app.save_preset(preset, select) }
     save_age(c, name: String) -> String { c.app.save_age(&name) }
     delete_preset(c, id: String) -> () { c.app.delete_preset(&id) }
-    measure(c, preset: Value) -> dsp::trace::Cost { c.app.measure(preset.clone()) }
-    trace(c, preset: Value) -> Vec<i8> { c.app.trace(preset.clone()) }
+    measure(c, preset: Value) -> dsp::trace::Cost { c.app.measure(preset) }
+    trace(c, preset: Value) -> Vec<i8> { c.app.trace(preset) }
 
     board(c) -> Board { Ok(c.app.board()) }
     play_sound(c, id: u32) -> () { c.app.play_sound(id) }
     stop_sound(c, id: u32) -> () { c.app.engine().stop_sound(id); Ok(()) }
-    update_sound(c, sound: Sound) -> () { c.app.with_sounds(|s| s.update(sound.clone())) }
+    update_sound(c, sound: Sound) -> () { c.app.with_sounds(|s| s.update(sound)) }
     delete_sound(c, id: u32) -> () { c.app.delete_sound(id) }
     reorder_sounds(c, ids: Vec<u32>) -> () { c.app.with_sounds(|s| s.reorder(&ids)) }
     add_collection(c, name: String) -> u32 { c.app.with_sounds(|s| s.add_collection(&name)) }
@@ -88,7 +88,13 @@ fn pick(h: &AppHandle, title: &str, name: &str, ext: &[&str]) -> Option<PathBuf>
 }
 
 fn place(h: &AppHandle, title: &str, file: &str) -> Option<PathBuf> {
-    h.dialog().file().set_title(title).set_file_name(file).add_filter("JSON", &["json"]).blocking_save_file().and_then(|f| f.into_path().ok())
+    h.dialog()
+        .file()
+        .set_title(title)
+        .set_file_name(file)
+        .add_filter("JSON", &["json"])
+        .blocking_save_file()
+        .and_then(|f| f.into_path().ok())
 }
 
 /// File commands return `None` when the dialog was cancelled.
@@ -128,7 +134,11 @@ pub async fn import_settings(h: AppHandle, c: S<'_>) -> Res<Option<usize>> {
 #[tauri::command]
 pub async fn import_sounds(h: AppHandle, c: S<'_>, collection: Option<u32>) -> Res<Vec<String>> {
     let files = h.dialog().file().set_title("Add sounds").add_filter("Audio", sounds::EXTENSIONS).blocking_pick_files().unwrap_or_default();
-    let errors = files.into_iter().filter_map(|f| f.into_path().ok()).filter_map(|p| c.app.with_sounds(|s| s.import(&p, collection)).err()).collect();
+    let errors = files
+        .into_iter()
+        .filter_map(|f| f.into_path().ok())
+        .filter_map(|p| c.app.with_sounds(|s| s.import(&p, collection)).err())
+        .collect();
     shell::sync(&h);
     Ok(errors)
 }

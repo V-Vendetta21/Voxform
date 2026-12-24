@@ -133,7 +133,15 @@ impl Default for Active {
 
 impl Default for Overlay {
     fn default() -> Self {
-        Self { enabled: false, visible: true, expanded: false, click_through: false, opacity: 0.95, size: OverlaySize::Medium, position: None }
+        Self {
+            enabled: false,
+            visible: true,
+            expanded: false,
+            click_through: false,
+            opacity: 0.95,
+            size: OverlaySize::Medium,
+            position: None,
+        }
     }
 }
 
@@ -152,7 +160,13 @@ pub fn migrate(v: &mut Value) {
         }
         if let Some(ov) = o.get_mut("overlay").and_then(Value::as_object_mut) {
             if let Some(s) = ov.remove("scale").and_then(|s| s.as_f64()) {
-                let size = if s < 0.9 { "small" } else if s > 1.15 { "large" } else { "medium" };
+                let size = if s < 0.9 {
+                    "small"
+                } else if s > 1.15 {
+                    "large"
+                } else {
+                    "medium"
+                };
                 ov.insert("size".into(), size.into());
             }
         }

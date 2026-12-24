@@ -32,10 +32,7 @@ pub struct Hotkeys {
 
 impl Default for Hotkeys {
     fn default() -> Self {
-        Self {
-            enabled: true,
-            map: ACTIONS.iter().filter(|a| !a.2.is_empty()).map(|a| (a.0.into(), a.2.into())).collect(),
-        }
+        Self { enabled: true, map: ACTIONS.iter().filter(|a| !a.2.is_empty()).map(|a| (a.0.into(), a.2.into())).collect() }
     }
 }
 
@@ -87,10 +84,52 @@ fn known_key(k: &str) -> Option<String> {
         return Some(up);
     }
     const NAMED: &[&str] = &[
-        "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown", "Insert", "Delete", "Space", "Enter", "Tab",
-        "Backspace", "Minus", "Equal", "BracketLeft", "BracketRight", "Semicolon", "Quote", "Backquote", "Backslash", "Comma", "Period", "Slash",
-        "Pause", "ScrollLock", "MediaPlayPause", "MediaStop", "MediaTrackNext", "MediaTrackPrevious", "Numpad0", "Numpad1", "Numpad2", "Numpad3",
-        "Numpad4", "Numpad5", "Numpad6", "Numpad7", "Numpad8", "Numpad9", "NumpadAdd", "NumpadSubtract", "NumpadMultiply", "NumpadDivide", "NumpadDecimal",
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+        "Home",
+        "End",
+        "PageUp",
+        "PageDown",
+        "Insert",
+        "Delete",
+        "Space",
+        "Enter",
+        "Tab",
+        "Backspace",
+        "Minus",
+        "Equal",
+        "BracketLeft",
+        "BracketRight",
+        "Semicolon",
+        "Quote",
+        "Backquote",
+        "Backslash",
+        "Comma",
+        "Period",
+        "Slash",
+        "Pause",
+        "ScrollLock",
+        "MediaPlayPause",
+        "MediaStop",
+        "MediaTrackNext",
+        "MediaTrackPrevious",
+        "Numpad0",
+        "Numpad1",
+        "Numpad2",
+        "Numpad3",
+        "Numpad4",
+        "Numpad5",
+        "Numpad6",
+        "Numpad7",
+        "Numpad8",
+        "Numpad9",
+        "NumpadAdd",
+        "NumpadSubtract",
+        "NumpadMultiply",
+        "NumpadDivide",
+        "NumpadDecimal",
     ];
     NAMED.iter().find(|n| n.eq_ignore_ascii_case(k)).map(|n| n.to_string())
 }
@@ -139,7 +178,9 @@ pub fn caution(combo: &str) -> Option<String> {
         return Some("On many keyboards Ctrl+Alt is the AltGr key and types characters with this combination.".into());
     }
     if mods == (true, false, false, false) && letterlike {
-        return Some("Most applications use Ctrl with a letter or digit, for example to copy or save. They will no longer receive it.".into());
+        return Some(
+            "Most applications use Ctrl with a letter or digit, for example to copy or save. They will no longer receive it.".into(),
+        );
     }
     if mods == (false, true, false, false) && matches!(c.key.as_str(), "F4" | "Tab" | "Space") {
         return Some("The system uses this combination for windows. It may not reach Voxform.".into());
@@ -164,7 +205,14 @@ mod tests {
 
     #[test]
     fn spelling_is_canonical() {
-        for (a, b) in [("shift + control+KeyM", "Ctrl+Shift+M"), ("ctrl+shift+f9", "Ctrl+Shift+F9"), ("Alt+Digit3", "Alt+3"), ("F13", "F13"), ("ctrl+arrowleft", "Ctrl+ArrowLeft"), ("Pause", "Pause")] {
+        for (a, b) in [
+            ("shift + control+KeyM", "Ctrl+Shift+M"),
+            ("ctrl+shift+f9", "Ctrl+Shift+F9"),
+            ("Alt+Digit3", "Alt+3"),
+            ("F13", "F13"),
+            ("ctrl+arrowleft", "Ctrl+ArrowLeft"),
+            ("Pause", "Pause"),
+        ] {
             assert_eq!(normalize(a).as_deref(), Ok(b));
         }
     }

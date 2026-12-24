@@ -35,10 +35,7 @@ impl FeedClock {
     #[inline]
     fn read(&self, epoch: Instant) -> Feed {
         let now = epoch.elapsed().as_micros() as u64;
-        Feed {
-            period: self.period.load(Relaxed) as f64,
-            age: now.saturating_sub(self.last_us.load(Relaxed)) as f64 * 1e-6,
-        }
+        Feed { period: self.period.load(Relaxed) as f64, age: now.saturating_sub(self.last_us.load(Relaxed)) as f64 * 1e-6 }
     }
     pub fn ticks(&self) -> u64 {
         self.ticks.load(Relaxed)

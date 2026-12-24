@@ -60,7 +60,11 @@ fn version(v: &str) -> [u32; 3] {
 pub fn slug(name: &str) -> String {
     let s: String = name.to_lowercase().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect();
     let s = s.split('-').filter(|p| !p.is_empty()).collect::<Vec<_>>().join("-");
-    if s.is_empty() { "voice".into() } else { s.chars().take(40).collect::<String>().trim_matches('-').into() }
+    if s.is_empty() {
+        "voice".into()
+    } else {
+        s.chars().take(40).collect::<String>().trim_matches('-').into()
+    }
 }
 
 impl Library {
@@ -196,8 +200,9 @@ impl Library {
 
     /// Reads a preset file from someone else and stores it as the user's own.
     pub fn import(&mut self, json: &str) -> Res<String> {
-        let mut p = Preset::parse(json)
-            .map_err(|e| format!("This is not a valid preset.\n{}", e.iter().take(6).map(|i| i.to_string()).collect::<Vec<_>>().join("\n")))?;
+        let mut p = Preset::parse(json).map_err(|e| {
+            format!("This is not a valid preset.\n{}", e.iter().take(6).map(|i| i.to_string()).collect::<Vec<_>>().join("\n"))
+        })?;
         if p.kind == Kind::Timeline {
             return Err("Timeline curves can only come from packs.".into());
         }

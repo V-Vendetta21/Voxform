@@ -249,7 +249,12 @@ pub(crate) fn resolve<'a>(list: &'a [DeviceInfo], want: &Option<DeviceRef>) -> O
     }
 }
 
-fn input_callback<T>(mut tx: Producer<f32>, sh: Arc<Shared>, ch: usize, pick: Channel) -> impl FnMut(&[T], &cpal::InputCallbackInfo) + Send + 'static
+fn input_callback<T>(
+    mut tx: Producer<f32>,
+    sh: Arc<Shared>,
+    ch: usize,
+    pick: Channel,
+) -> impl FnMut(&[T], &cpal::InputCallbackInfo) + Send + 'static
 where
     T: SizedSample,
     f32: FromSample<T>,
@@ -283,7 +288,12 @@ pub(crate) enum Source {
     Tap(Box<MonitorTap>),
 }
 
-fn output_callback<T>(mut src: Source, sh: Arc<Shared>, ch: usize, rate: u32) -> impl FnMut(&mut [T], &cpal::OutputCallbackInfo) + Send + 'static
+fn output_callback<T>(
+    mut src: Source,
+    sh: Arc<Shared>,
+    ch: usize,
+    rate: u32,
+) -> impl FnMut(&mut [T], &cpal::OutputCallbackInfo) + Send + 'static
 where
     T: SizedSample + FromSample<f32>,
 {

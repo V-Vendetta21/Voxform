@@ -76,9 +76,21 @@ impl VirtualRoute {
 /// True when `input` is the far end of some virtual cable rather than a real microphone.
 pub fn is_virtual_capture(input: &str) -> bool {
     let n = norm(input);
-    ["voxform microphone", "cable output", "cable-a output", "cable-b output", "cable-c output", "cable-d output", "voicemeeter out", "voicemeeter aux output", "voicemeeter vaio3 output", "virtual audio cable", "blackhole"]
-        .iter()
-        .any(|k| n.contains(k))
+    [
+        "voxform microphone",
+        "cable output",
+        "cable-a output",
+        "cable-b output",
+        "cable-c output",
+        "cable-d output",
+        "voicemeeter out",
+        "voicemeeter aux output",
+        "voicemeeter vaio3 output",
+        "virtual audio cable",
+        "blackhole",
+    ]
+    .iter()
+    .any(|k| n.contains(k))
         || n.starts_with("monitor of ")
 }
 
@@ -213,9 +225,7 @@ pub mod managed {
     fn ours() -> Vec<(String, String)> {
         modules()
             .into_iter()
-            .filter(|(_, d)| {
-                d.contains(&format!("sink_name={MANAGED_SINK}")) || d.contains(&format!("source_name={MANAGED_SOURCE}"))
-            })
+            .filter(|(_, d)| d.contains(&format!("sink_name={MANAGED_SINK}")) || d.contains(&format!("source_name={MANAGED_SOURCE}")))
             .collect()
     }
 
@@ -280,7 +290,12 @@ pub mod managed {
 mod tests {
     use super::*;
 
-    const WIN_IN: [&str; 4] = ["Microphone (Yeti Stereo Microphone)", "CABLE Output (VB-Audio Virtual Cable)", "CABLE-A Output (VB-Audio Cable A)", "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)"];
+    const WIN_IN: [&str; 4] = [
+        "Microphone (Yeti Stereo Microphone)",
+        "CABLE Output (VB-Audio Virtual Cable)",
+        "CABLE-A Output (VB-Audio Cable A)",
+        "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)",
+    ];
 
     #[test]
     fn pairs_cables_with_their_recording_side() {
@@ -295,7 +310,10 @@ mod tests {
             assert_eq!(v.product, product);
             assert_eq!(v.capture_among(WIN_IN), Some(capture), "{out}");
         }
-        assert_eq!(classify("Line 1 (Virtual Audio Cable)").unwrap().capture_among(["Line 1 (Virtual Audio Cable)"]), Some("Line 1 (Virtual Audio Cable)"));
+        assert_eq!(
+            classify("Line 1 (Virtual Audio Cable)").unwrap().capture_among(["Line 1 (Virtual Audio Cable)"]),
+            Some("Line 1 (Virtual Audio Cable)")
+        );
     }
 
     #[test]

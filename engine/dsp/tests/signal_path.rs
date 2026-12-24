@@ -3,7 +3,11 @@
 mod common;
 use common::*;
 use std::sync::Arc;
-use voxform_dsp::{library, preset::{Kind, Preset}, Chain, Cleanup, Command, LiveGraph, Play, Quality, SoundRoute};
+use voxform_dsp::{
+    library,
+    preset::{Kind, Preset},
+    Chain, Cleanup, Command, LiveGraph, Play, Quality, SoundRoute,
+};
 
 fn preset(id: &str) -> Preset {
     library::bundled().into_iter().find(|p| p.id == id).unwrap()
@@ -25,10 +29,12 @@ fn flat() -> Cleanup {
 /// Lag with the highest correlation.
 fn lag(a: &[f32], b: &[f32], max: usize) -> usize {
     let n = a.len() - max;
-    (0..max).max_by(|&x, &y| {
-        let c = |l: usize| a[..n].iter().zip(&b[l..]).map(|(p, q)| p * q).sum::<f32>();
-        c(x).total_cmp(&c(y))
-    }).unwrap()
+    (0..max)
+        .max_by(|&x, &y| {
+            let c = |l: usize| a[..n].iter().zip(&b[l..]).map(|(p, q)| p * q).sum::<f32>();
+            c(x).total_cmp(&c(y))
+        })
+        .unwrap()
 }
 
 #[test]
@@ -71,7 +77,19 @@ fn reported_latency_matches_reality() {
                 s.params.clear();
             }
             if s.stage == "tremolo" || s.stage == "breath" || s.stage == "drive" || s.stage == "eq" {
-                s.params.insert(if s.stage == "tremolo" { "depth" } else if s.stage == "eq" { "low_db" } else if s.stage == "drive" { "mix" } else { "amount" }.into(), voxform_dsp::preset::ParamValue::Number(0.0));
+                s.params.insert(
+                    if s.stage == "tremolo" {
+                        "depth"
+                    } else if s.stage == "eq" {
+                        "low_db"
+                    } else if s.stage == "drive" {
+                        "mix"
+                    } else {
+                        "amount"
+                    }
+                    .into(),
+                    voxform_dsp::preset::ParamValue::Number(0.0),
+                );
             }
         }
         let mut g = LiveGraph::new(SR);

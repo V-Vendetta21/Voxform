@@ -55,7 +55,11 @@ impl Fetch for Site {
     fn get(&self, url: &str, limit: u64) -> Res<Vec<u8>> {
         assert!(url.starts_with("https://raw.githubusercontent.com/V-Vendetta21/Voxform/"), "{url}");
         let b = self.0.lock().unwrap().get(url).cloned().ok_or("not found")?;
-        if b.len() as u64 > limit { Err("too large".into()) } else { Ok(b) }
+        if b.len() as u64 > limit {
+            Err("too large".into())
+        } else {
+            Ok(b)
+        }
     }
 }
 
@@ -291,8 +295,11 @@ fn packs_are_verified_and_never_take_voices_away() {
 fn community_packs_cannot_pose_as_official() {
     let d = Dir::new();
     let app = d.app();
-    let pack = |presets: Vec<Value>| json!({ "schema": 1, "id": "friends", "version": "1.0.0", "title": "F", "official": true, "presets": presets }).to_string();
-    let n = app.import_pack(&d.file("p.json", pack(vec![preset("friends.one", "1.0.0", 2.0), preset("core.deep", "9.0.0", 12.0)]))).unwrap();
+    let pack = |presets: Vec<Value>| {
+        json!({ "schema": 1, "id": "friends", "version": "1.0.0", "title": "F", "official": true, "presets": presets }).to_string()
+    };
+    let n =
+        app.import_pack(&d.file("p.json", pack(vec![preset("friends.one", "1.0.0", 2.0), preset("core.deep", "9.0.0", 12.0)]))).unwrap();
     assert_eq!(n, 1);
     assert_ne!(pitch(&app, "core.deep"), 12.0);
     assert_eq!(app.cards().iter().find(|c| c.id == "friends.one").unwrap().origin, Origin::Community);

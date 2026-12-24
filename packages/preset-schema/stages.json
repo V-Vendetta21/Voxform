@@ -1,0 +1,1309 @@
+{
+  "engine": 1,
+  "max_stages": 12,
+  "schema": 1,
+  "stages": [
+    {
+      "id": "voice",
+      "label": "Voice",
+      "params": [
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "How high or low the voice is, in semitones.",
+          "id": "pitch",
+          "label": "Pitch",
+          "max": 24.0,
+          "min": -24.0,
+          "neutral": 0.0,
+          "unit": "st"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Apparent size of the speaker. Down sounds larger, up sounds smaller.",
+          "id": "formant",
+          "label": "Formant",
+          "max": 12.0,
+          "min": -12.0,
+          "neutral": 0.0,
+          "unit": "st"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 1.0,
+          "help": "Melody of speech. 0 flattens it, 2 doubles every rise and fall.",
+          "id": "intonation",
+          "label": "Intonation",
+          "max": 2.0,
+          "min": 0.0,
+          "neutral": 1.0,
+          "unit": "×"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Pulls the pitch onto one fixed note.",
+          "id": "monotone",
+          "label": "Monotone",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 110.0,
+          "help": "The note used by Monotone.",
+          "id": "note",
+          "label": "Note",
+          "max": 440.0,
+          "min": 40.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Random timing of each vocal cycle. Roughness and age.",
+          "id": "jitter",
+          "label": "Jitter",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Random loudness of each vocal cycle.",
+          "id": "shimmer",
+          "label": "Shimmer",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Slow, uneven wavering of pitch.",
+          "id": "tremor",
+          "label": "Tremor",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 5.0,
+          "help": "Speed of the wavering.",
+          "id": "tremor_rate",
+          "label": "Tremor rate",
+          "max": 12.0,
+          "min": 1.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Weakens every second vocal cycle for a creaky, gravelly tone.",
+          "id": "fry",
+          "label": "Fry",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": -12.0,
+          "help": "Pitch of the first extra voice, relative to the main one.",
+          "id": "a_pitch",
+          "label": "Layer A pitch",
+          "max": 24.0,
+          "min": -24.0,
+          "neutral": null,
+          "unit": "st"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Loudness of the first extra voice.",
+          "id": "a_level",
+          "label": "Layer A level",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 7.0,
+          "help": "Pitch of the second extra voice, relative to the main one.",
+          "id": "b_pitch",
+          "label": "Layer B pitch",
+          "max": 24.0,
+          "min": -24.0,
+          "neutral": null,
+          "unit": "st"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Loudness of the second extra voice.",
+          "id": "b_level",
+          "label": "Layer B level",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Resonance shift of the extra voices, relative to the main one.",
+          "id": "layer_formant",
+          "label": "Layer formant",
+          "max": 12.0,
+          "min": -12.0,
+          "neutral": null,
+          "unit": "st"
+        }
+      ],
+      "summary": "Pitch-synchronous engine: moves pitch and resonance independently, one glottal cycle at a time."
+    },
+    {
+      "id": "eq",
+      "label": "EQ",
+      "params": [
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 160.0,
+          "help": "Everything below this is moved by Low gain.",
+          "id": "low_hz",
+          "label": "Low corner",
+          "max": 600.0,
+          "min": 40.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Body and weight.",
+          "id": "low_db",
+          "label": "Low gain",
+          "max": 18.0,
+          "min": -18.0,
+          "neutral": 0.0,
+          "unit": "dB"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 1200.0,
+          "help": "Centre of the bell.",
+          "id": "mid_hz",
+          "label": "Mid centre",
+          "max": 8000.0,
+          "min": 150.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Boost or cut around the centre.",
+          "id": "mid_db",
+          "label": "Mid gain",
+          "max": 18.0,
+          "min": -18.0,
+          "neutral": 0.0,
+          "unit": "dB"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 0.8999999761581421,
+          "help": "Higher is narrower.",
+          "id": "mid_q",
+          "label": "Mid width",
+          "max": 8.0,
+          "min": 0.30000001192092896,
+          "neutral": null,
+          "unit": "Q"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 6000.0,
+          "help": "Everything above this is moved by High gain.",
+          "id": "high_hz",
+          "label": "High corner",
+          "max": 14000.0,
+          "min": 1500.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Air, brightness and sibilance.",
+          "id": "high_db",
+          "label": "High gain",
+          "max": 18.0,
+          "min": -18.0,
+          "neutral": 0.0,
+          "unit": "dB"
+        }
+      ],
+      "summary": "Low shelf, one bell and high shelf."
+    },
+    {
+      "id": "filter",
+      "label": "Band filter",
+      "params": [
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 20.0,
+          "help": "Removes everything below.",
+          "id": "low_cut",
+          "label": "Low cut",
+          "max": 2000.0,
+          "min": 20.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 20000.0,
+          "help": "Removes everything above.",
+          "id": "high_cut",
+          "label": "High cut",
+          "max": 20000.0,
+          "min": 300.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Emphasis at both edges.",
+          "id": "resonance",
+          "label": "Resonance",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 1.0,
+          "help": "Balance between original and filtered sound.",
+          "id": "mix",
+          "label": "Mix",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Steep high-pass and low-pass pair for radios, walls and water."
+    },
+    {
+      "id": "resonator",
+      "label": "Resonator",
+      "params": [
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 180.0,
+          "help": "Pitch of the resonating body.",
+          "id": "hz",
+          "label": "Tuning",
+          "max": 1500.0,
+          "min": 40.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 1.5,
+          "help": "Tuning of the second comb relative to the first.",
+          "id": "ratio",
+          "label": "Second body",
+          "max": 3.0,
+          "min": 1.0,
+          "neutral": null,
+          "unit": "×"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.699999988079071,
+          "help": "How long the body keeps ringing.",
+          "id": "feedback",
+          "label": "Ring",
+          "max": 0.9700000286102295,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 5000.0,
+          "help": "High frequencies above this die away sooner.",
+          "id": "damp",
+          "label": "Damping",
+          "max": 16000.0,
+          "min": 500.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.4000000059604645,
+          "help": "Balance between original and resonance.",
+          "id": "mix",
+          "label": "Mix",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Two tuned feedback combs: pipes, bottles, metal plates."
+    },
+    {
+      "id": "drive",
+      "label": "Drive",
+      "params": [
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 12.0,
+          "help": "How hard the signal is pushed.",
+          "id": "drive",
+          "label": "Drive",
+          "max": 42.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": "dB"
+        },
+        {
+          "curve": {
+            "options": [
+              "soft",
+              "tube",
+              "fold",
+              "hard"
+            ],
+            "type": "choice"
+          },
+          "default": 0.0,
+          "help": "Soft is warm, tube is uneven, fold is buzzy, hard is harsh.",
+          "id": "shape",
+          "label": "Shape",
+          "max": 3.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 9000.0,
+          "help": "Rolls off fizz above this point.",
+          "id": "tone",
+          "label": "Tone",
+          "max": 18000.0,
+          "min": 800.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 1.0,
+          "help": "Balance between clean and driven sound.",
+          "id": "mix",
+          "label": "Mix",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Oversampled saturation with automatic level matching."
+    },
+    {
+      "id": "crush",
+      "label": "Crush",
+      "params": [
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 10.0,
+          "help": "Fewer bits add graininess.",
+          "id": "bits",
+          "label": "Bits",
+          "max": 16.0,
+          "min": 2.0,
+          "neutral": 16.0,
+          "unit": "bit"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 12000.0,
+          "help": "Lower rates add metallic aliasing.",
+          "id": "rate",
+          "label": "Sample rate",
+          "max": 48000.0,
+          "min": 1000.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 1.0,
+          "help": "Balance between clean and crushed sound.",
+          "id": "mix",
+          "label": "Mix",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Lower bit depth and sample rate for digital grit."
+    },
+    {
+      "id": "ring",
+      "label": "Ring / shift",
+      "params": [
+        {
+          "curve": {
+            "options": [
+              "ring",
+              "shift"
+            ],
+            "type": "choice"
+          },
+          "default": 0.0,
+          "help": "Ring adds clangorous sidebands; shift moves all partials together.",
+          "id": "mode",
+          "label": "Mode",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 60.0,
+          "help": "Oscillator frequency or shift distance.",
+          "id": "hz",
+          "label": "Frequency",
+          "max": 2000.0,
+          "min": 0.5,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "How much the frequency drifts.",
+          "id": "wobble",
+          "label": "Wobble",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 0.6000000238418579,
+          "help": "How fast it drifts.",
+          "id": "wobble_rate",
+          "label": "Wobble rate",
+          "max": 12.0,
+          "min": 0.05000000074505806,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.5,
+          "help": "Balance between original and modulated sound.",
+          "id": "mix",
+          "label": "Mix",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Multiplies with an oscillator, or shifts every frequency by a fixed amount."
+    },
+    {
+      "id": "tremolo",
+      "label": "Tremolo",
+      "params": [
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 6.0,
+          "help": "Speed of the modulation.",
+          "id": "rate",
+          "label": "Rate",
+          "max": 60.0,
+          "min": 0.10000000149011612,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.5,
+          "help": "How far the level drops.",
+          "id": "depth",
+          "label": "Depth",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "options": [
+              "sine",
+              "square",
+              "random"
+            ],
+            "type": "choice"
+          },
+          "default": 0.0,
+          "help": "Smooth, on/off or unpredictable.",
+          "id": "shape",
+          "label": "Shape",
+          "max": 2.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        }
+      ],
+      "summary": "Loudness modulation, from gentle pulse to failing connection."
+    },
+    {
+      "id": "glitch",
+      "label": "Glitch",
+      "params": [
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 4.0,
+          "help": "How often a repeat may start.",
+          "id": "rate",
+          "label": "Rate",
+          "max": 16.0,
+          "min": 0.5,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.30000001192092896,
+          "help": "Probability of a repeat each time.",
+          "id": "chance",
+          "label": "Chance",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 60.0,
+          "help": "Typical slice length.",
+          "id": "length",
+          "label": "Length",
+          "max": 200.0,
+          "min": 10.0,
+          "neutral": null,
+          "unit": "ms"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.20000000298023224,
+          "help": "Probability that a slice plays backwards.",
+          "id": "reverse",
+          "label": "Reverse",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 1.0,
+          "help": "Level of the repeats.",
+          "id": "mix",
+          "label": "Mix",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Catches short slices of speech and repeats them."
+    },
+    {
+      "id": "vocoder",
+      "label": "Vocoder",
+      "params": [
+        {
+          "curve": {
+            "options": [
+              "saw",
+              "pulse",
+              "noise"
+            ],
+            "type": "choice"
+          },
+          "default": 0.0,
+          "help": "The sound that is made to speak.",
+          "id": "carrier",
+          "label": "Carrier",
+          "max": 2.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 110.0,
+          "help": "Pitch of the synthesizer.",
+          "id": "note",
+          "label": "Note",
+          "max": 440.0,
+          "min": 40.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "From a detuned unison to an open chord.",
+          "id": "spread",
+          "label": "Chord",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.11999999731779099,
+          "help": "Noise in the carrier; helps consonants.",
+          "id": "noise",
+          "label": "Noise",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 18.0,
+          "help": "Longer values blur syllables together.",
+          "id": "smear",
+          "label": "Smear",
+          "max": 250.0,
+          "min": 5.0,
+          "neutral": null,
+          "unit": "ms"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.3499999940395355,
+          "help": "Lets original sibilants through.",
+          "id": "clarity",
+          "label": "Clarity",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 1.0,
+          "help": "Balance between original and vocoded voice.",
+          "id": "mix",
+          "label": "Mix",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Eighteen bands of speech imposed on a synthesizer or on noise."
+    },
+    {
+      "id": "breath",
+      "label": "Breath",
+      "params": [
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.25,
+          "help": "Level of added breath.",
+          "id": "amount",
+          "label": "Air",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.20000000298023224,
+          "help": "Darker or brighter air.",
+          "id": "tilt",
+          "label": "Tilt",
+          "max": 1.0,
+          "min": -1.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Fades out the voiced sound underneath.",
+          "id": "whisper",
+          "label": "Whisper",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Air that follows the shape of the voice, up to a full whisper."
+    },
+    {
+      "id": "chorus",
+      "label": "Chorus",
+      "params": [
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 0.699999988079071,
+          "help": "Speed of the movement.",
+          "id": "rate",
+          "label": "Rate",
+          "max": 10.0,
+          "min": 0.05000000074505806,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 2.0,
+          "help": "Amount of pitch movement.",
+          "id": "depth",
+          "label": "Depth",
+          "max": 12.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": "ms"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 12.0,
+          "help": "Distance between voice and copies.",
+          "id": "delay",
+          "label": "Delay",
+          "max": 30.0,
+          "min": 0.5,
+          "neutral": null,
+          "unit": "ms"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Turns the effect into a flanger.",
+          "id": "feedback",
+          "label": "Feedback",
+          "max": 0.8999999761581421,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 2.0,
+          "help": "Number of copies.",
+          "id": "voices",
+          "label": "Copies",
+          "max": 4.0,
+          "min": 1.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.4000000059604645,
+          "help": "Balance between voice and copies.",
+          "id": "mix",
+          "label": "Mix",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Modulated copies for width, doubling or vibrato."
+    },
+    {
+      "id": "echo",
+      "label": "Echo",
+      "params": [
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 260.0,
+          "help": "Gap between repeats.",
+          "id": "time",
+          "label": "Time",
+          "max": 1200.0,
+          "min": 5.0,
+          "neutral": null,
+          "unit": "ms"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.3499999940395355,
+          "help": "How many repeats.",
+          "id": "feedback",
+          "label": "Feedback",
+          "max": 0.9200000166893005,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 4500.0,
+          "help": "Each repeat loses highs above this.",
+          "id": "tone",
+          "label": "Tone",
+          "max": 16000.0,
+          "min": 500.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.0,
+          "help": "Uneven tape speed.",
+          "id": "wow",
+          "label": "Wow",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.30000001192092896,
+          "help": "Loudness of the repeats.",
+          "id": "mix",
+          "label": "Level",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Repeats with tone control and tape wow."
+    },
+    {
+      "id": "reverb",
+      "label": "Reverb",
+      "params": [
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.5,
+          "help": "Distance between the walls.",
+          "id": "size",
+          "label": "Size",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 1.600000023841858,
+          "help": "Time for the tail to fade by 60 dB.",
+          "id": "decay",
+          "label": "Decay",
+          "max": 12.0,
+          "min": 0.10000000149011612,
+          "neutral": null,
+          "unit": "s"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 6000.0,
+          "help": "Lower means softer walls.",
+          "id": "damp",
+          "label": "Damping",
+          "max": 18000.0,
+          "min": 600.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 12.0,
+          "help": "Silence before the room answers.",
+          "id": "predelay",
+          "label": "Pre-delay",
+          "max": 150.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": "ms"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 120.0,
+          "help": "Keeps rumble out of the tail.",
+          "id": "low_cut",
+          "label": "Low cut",
+          "max": 1000.0,
+          "min": 20.0,
+          "neutral": null,
+          "unit": "Hz"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.20000000298023224,
+          "help": "Slow movement inside the tail.",
+          "id": "motion",
+          "label": "Motion",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.4000000059604645,
+          "help": "Level of the first distinct reflections.",
+          "id": "early",
+          "label": "Early",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": ""
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 0.25,
+          "help": "At 0.5 voice and room are equally loud; beyond that the voice recedes.",
+          "id": "mix",
+          "label": "Mix",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Algorithmic room with early reflections and a diffuse tail."
+    },
+    {
+      "id": "compressor",
+      "label": "Compressor",
+      "params": [
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": -24.0,
+          "help": "Level above which gain is reduced.",
+          "id": "threshold",
+          "label": "Threshold",
+          "max": 0.0,
+          "min": -60.0,
+          "neutral": null,
+          "unit": "dB"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 3.0,
+          "help": "Strength of the reduction.",
+          "id": "ratio",
+          "label": "Ratio",
+          "max": 20.0,
+          "min": 1.0,
+          "neutral": 1.0,
+          "unit": ":1"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 6.0,
+          "help": "Reaction time.",
+          "id": "attack",
+          "label": "Attack",
+          "max": 100.0,
+          "min": 0.10000000149011612,
+          "neutral": null,
+          "unit": "ms"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 120.0,
+          "help": "Recovery time.",
+          "id": "release",
+          "label": "Release",
+          "max": 1000.0,
+          "min": 10.0,
+          "neutral": null,
+          "unit": "ms"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 4.0,
+          "help": "Gain added afterwards.",
+          "id": "makeup",
+          "label": "Make-up",
+          "max": 24.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": "dB"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 1.0,
+          "help": "Blend with the uncompressed signal.",
+          "id": "mix",
+          "label": "Mix",
+          "max": 1.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": ""
+        }
+      ],
+      "summary": "Evens out loud and quiet passages."
+    },
+    {
+      "id": "gate",
+      "label": "Gate",
+      "params": [
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": -48.0,
+          "help": "Sound below this is reduced.",
+          "id": "threshold",
+          "label": "Threshold",
+          "max": -10.0,
+          "min": -80.0,
+          "neutral": null,
+          "unit": "dB"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 30.0,
+          "help": "How far it is reduced.",
+          "id": "range",
+          "label": "Range",
+          "max": 80.0,
+          "min": 0.0,
+          "neutral": 0.0,
+          "unit": "dB"
+        },
+        {
+          "curve": {
+            "type": "linear"
+          },
+          "default": 120.0,
+          "help": "Time to stay open after speech.",
+          "id": "hold",
+          "label": "Hold",
+          "max": 500.0,
+          "min": 0.0,
+          "neutral": null,
+          "unit": "ms"
+        },
+        {
+          "curve": {
+            "type": "log"
+          },
+          "default": 120.0,
+          "help": "Closing time.",
+          "id": "release",
+          "label": "Release",
+          "max": 1000.0,
+          "min": 5.0,
+          "neutral": null,
+          "unit": "ms"
+        }
+      ],
+      "summary": "Quietens the gaps between words."
+    }
+  ]
+}

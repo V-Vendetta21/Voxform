@@ -112,9 +112,7 @@ pub struct Resolved {
 }
 
 fn is_id(s: &str) -> bool {
-    let ok = |p: &str| {
-        !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-    };
+    let ok = |p: &str| !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
     s.len() <= 80 && s.split('.').count() >= 2 && s.split('.').all(ok)
 }
 
@@ -129,6 +127,8 @@ fn is_semver(s: &str) -> bool {
 /// Upgrades older documents in place. Unknown newer versions are rejected by validation.
 pub fn migrate(value: &mut serde_json::Value) {
     let Some(obj) = value.as_object_mut() else { return };
+    // Editors use it for completion; it means nothing to the engine.
+    obj.remove("$schema");
     let from = obj.get("schema").and_then(|v| v.as_u64());
     if from == Some(0) || (from.is_none() && obj.contains_key("modules")) {
         // Schema 0 (pre-release) used `modules`/`type` and had no licence or engine fields.
@@ -160,8 +160,7 @@ impl Preset {
         if json.len() > MAX_BYTES {
             return Err(fail("/", format!("larger than {} KiB", MAX_BYTES / 1024)));
         }
-        let mut value: serde_json::Value =
-            serde_json::from_str(json).map_err(|e| fail("/", format!("not valid JSON: {e}")))?;
+        let mut value: serde_json::Value = serde_json::from_str(json).map_err(|e| fail("/", format!("not valid JSON: {e}")))?;
         migrate(&mut value);
         let preset: Preset = serde_json::from_value(value).map_err(|e| fail("/", e.to_string()))?;
         let issues = preset.validate();
@@ -229,9 +228,7 @@ impl Preset {
                     (ParamValue::Name(n), Curve::Choice(o)) if o.contains(&n.as_str()) => {}
                     (_, Curve::Choice(o)) => bad(at, format!("must be one of {}", o.join(", "))),
                     (ParamValue::Number(n), _) if n.is_finite() && *n >= ps.min && *n <= ps.max => {}
-                    (ParamValue::Number(n), _) => {
-                        bad(at, format!("{n} is outside {} to {} {}", ps.min, ps.max, ps.unit).trim_end().into())
-                    }
+                    (ParamValue::Number(n), _) => bad(at, format!("{n} is outside {} to {} {}", ps.min, ps.max, ps.unit).trim_end().into()),
                     (ParamValue::Name(_), _) => bad(at, "must be a number".into()),
                 }
             }
@@ -295,16 +292,18 @@ impl Preset {
                     .map(|ps| {
                         let v = match (s.params.get(ps.id), ps.curve) {
                             (Some(ParamValue::Number(n)), _) => *n,
-                            (Some(ParamValue::Name(n)), Curve::Choice(o)) => {
-                                o.iter().position(|x| x == n).unwrap_or(0) as f32
-                            }
+                            (Some(ParamValue::Name(n)), Curve::Choice(o)) => o.iter().position(|x| x == n).unwrap_or(0) as f32,
                             _ => ps.default,
                         };
                         let v = match ps.neutral {
                             Some(n) if k != 1.0 => n + (v - n) * k,
                             _ => v,
                         };
-                        if v.is_finite() { v.clamp(ps.min, ps.max) } else { ps.default }
+                        if v.is_finite() {
+                            v.clamp(ps.min, ps.max)
+                        } else {
+                            ps.default
+                        }
                     })
                     .collect();
                 Some(Resolved { stage: spec.id, values })
@@ -328,8 +327,7 @@ impl Preset {
                 Some(ParamValue::Number(n)) => *n,
                 _ => ps.neutral.unwrap_or(ps.default),
             };
-            let pts: Vec<(f32, f32)> =
-                self.anchors.iter().map(|a| (a.age, a.params.get(key).copied().unwrap_or(base))).collect();
+            let pts: Vec<(f32, f32)> = self.anchors.iter().map(|a| (a.age, a.params.get(key).copied().unwrap_or(base))).collect();
             let v = monotone_cubic(&pts, age).clamp(ps.min, ps.max);
             out.chain[si].params.insert(ps.id.into(), ParamValue::Number(v));
         }
@@ -358,7 +356,11 @@ fn monotone_cubic(p: &[(f32, f32)], x: f32) -> f32 {
             slope(n - 2)
         } else {
             let (a, b) = (slope(i - 1), slope(i));
-            if a * b <= 0.0 { 0.0 } else { 2.0 * a * b / (a + b) }
+            if a * b <= 0.0 {
+                0.0
+            } else {
+                2.0 * a * b / (a + b)
+            }
         }
     };
     let h = p[i + 1].0 - p[i].0;

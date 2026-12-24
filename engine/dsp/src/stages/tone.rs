@@ -70,13 +70,7 @@ pub struct BandFilter {
 
 impl BandFilter {
     pub fn new(sr: f32, init: &[f32]) -> Self {
-        let mut s = Self {
-            sr,
-            p: smooth_all(init, sr, 20.0),
-            hp: [Biquad::identity(); 2],
-            lp: [Biquad::identity(); 2],
-            dirty: true,
-        };
+        let mut s = Self { sr, p: smooth_all(init, sr, 20.0), hp: [Biquad::identity(); 2], lp: [Biquad::identity(); 2], dirty: true };
         s.update();
         s
     }
@@ -126,12 +120,7 @@ pub struct Resonator {
 impl Resonator {
     pub fn new(sr: f32, init: &[f32]) -> Self {
         let n = (sr / 30.0) as usize;
-        Self {
-            sr,
-            p: smooth_all(init, sr, 40.0),
-            line: [DelayLine::new(n), DelayLine::new(n)],
-            damp: [OnePole::default(); 2],
-        }
+        Self { sr, p: smooth_all(init, sr, 40.0), line: [DelayLine::new(n), DelayLine::new(n)], damp: [OnePole::default(); 2] }
     }
 }
 

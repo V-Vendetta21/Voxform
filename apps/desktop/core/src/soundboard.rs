@@ -80,7 +80,11 @@ pub struct Soundboard {
 
 fn clean(name: &str, fallback: &str) -> String {
     let n: String = name.trim().chars().filter(|c| !c.is_control()).take(60).collect();
-    if n.is_empty() { fallback.into() } else { n }
+    if n.is_empty() {
+        fallback.into()
+    } else {
+        n
+    }
 }
 
 impl Soundboard {
@@ -124,7 +128,9 @@ impl Soundboard {
         let clip = sounds::load(path).map_err(|e| format!("{name}: {e}"))?;
         let id = self.id();
         let file = format!("{id}.{ext}");
-        fs::create_dir_all(&self.dir).and_then(|_| fs::copy(path, self.dir.join(&file))).map_err(|e| format!("{name}: could not copy the file: {e}"))?;
+        fs::create_dir_all(&self.dir)
+            .and_then(|_| fs::copy(path, self.dir.join(&file)))
+            .map_err(|e| format!("{name}: could not copy the file: {e}"))?;
         self.board.sounds.push(Sound {
             id,
             name: clean(name, "Sound"),

@@ -3,7 +3,11 @@
 mod common;
 use common::*;
 use std::collections::BTreeSet;
-use voxform_dsp::{library, preset::{Kind, Preset, Resolved}, stages, Chain, Quality};
+use voxform_dsp::{
+    library,
+    preset::{Kind, Preset, Resolved},
+    stages, Chain, Quality,
+};
 
 fn render(c: &mut Chain, x: &[f32]) -> Vec<f32> {
     let mut y = x.to_vec();

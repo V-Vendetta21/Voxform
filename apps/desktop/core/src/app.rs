@@ -140,7 +140,10 @@ impl App {
             Loaded::Ok(s) => s.sanitized(),
             Loaded::Missing => Settings::default(),
             Loaded::Damaged(p) => {
-                notice = Some(format!("Your settings file was damaged, so Voxform started with defaults. The old file is kept as {}.", p.display()));
+                notice = Some(format!(
+                    "Your settings file was damaged, so Voxform started with defaults. The old file is kept as {}.",
+                    p.display()
+                ));
                 Settings::default()
             }
         };
@@ -150,7 +153,17 @@ impl App {
         let library = Library::load(dir.join("presets"), &packs::installed(&dir.join("packs")));
         let sounds = Soundboard::load(dir.join("sounds"));
         let app = Self {
-            inner: Mutex::new(Inner { settings, library, sounds, draft: None, shortcut_errors: BTreeMap::new(), notice, index: None, unsaved: false, last: None }),
+            inner: Mutex::new(Inner {
+                settings,
+                library,
+                sounds,
+                draft: None,
+                shortcut_errors: BTreeMap::new(),
+                notice,
+                index: None,
+                unsaved: false,
+                last: None,
+            }),
             engine: Engine::new(),
             dir,
             net,
@@ -389,7 +402,8 @@ impl App {
     pub fn reset_shortcuts(&self) {
         self.change(|s| {
             // Sound shortcuts are personal; only the built-in actions go back to their defaults.
-            let sounds: Vec<_> = s.hotkeys.map.iter().filter(|(a, _)| a.starts_with("sound:")).map(|(a, k)| (a.clone(), k.clone())).collect();
+            let sounds: Vec<_> =
+                s.hotkeys.map.iter().filter(|(a, _)| a.starts_with("sound:")).map(|(a, k)| (a.clone(), k.clone())).collect();
             s.hotkeys = hotkeys::Hotkeys::default();
             for (a, k) in sounds {
                 if hotkeys::owner(&s.hotkeys.map, &k, &a).is_none() {
@@ -538,7 +552,8 @@ impl App {
     pub fn create_route(&self) -> Res {
         managed::create()?;
         let list = self.devices();
-        let d = list.outputs.iter().find(|d| d.managed).ok_or("The virtual microphone was created but does not appear in the device list.")?;
+        let d =
+            list.outputs.iter().find(|d| d.managed).ok_or("The virtual microphone was created but does not appear in the device list.")?;
         self.change(|s| s.audio.route = Some(DeviceRef { id: d.id.clone(), name: d.name.clone() }));
         Ok(())
     }
@@ -609,7 +624,12 @@ impl App {
             settings::Channel::Preview => index.app.preview.clone().or(index.app.stable.clone()),
         };
         News {
-            installed: index.packs.iter().filter(|p| have.iter().any(|h| h.official && h.id == p.id && h.version == p.version)).map(|p| p.id.clone()).collect(),
+            installed: index
+                .packs
+                .iter()
+                .filter(|p| have.iter().any(|h| h.official && h.id == p.id && h.version == p.version))
+                .map(|p| p.id.clone())
+                .collect(),
             app_update: r.filter(|r| packs::newer(&r.version, VERSION)),
             index,
         }

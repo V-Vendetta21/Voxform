@@ -363,7 +363,8 @@ impl Engine {
     /// Plays a quiet two-tone signal into the route and listens for it at the recording endpoint
     /// that other applications would use. Takes about a second and a half; blocks.
     pub fn verify_route(&self) -> Verification {
-        let fail = |m: &str, capture: Option<String>| Verification { message: m.into(), capture, heard_db: -120.0, before_db: -120.0, ok: false };
+        let fail =
+            |m: &str, capture: Option<String>| Verification { message: m.into(), capture, heard_db: -120.0, before_db: -120.0, ok: false };
         let st = self.status();
         if st.route.state != UnitState::Live {
             return fail("The virtual route is not open. Choose a route first.", None);
@@ -396,7 +397,9 @@ impl Engine {
         );
         let stream = match opened {
             Ok(s) => s,
-            Err((Reason::Denied, _)) => return fail("Access to the recording side was denied. Check the system's microphone privacy setting.", Some(capture)),
+            Err((Reason::Denied, _)) => {
+                return fail("Access to the recording side was denied. Check the system's microphone privacy setting.", Some(capture))
+            }
             Err((_, d)) => return fail(&format!("The recording side could not be opened. {d}"), Some(capture)),
         };
         let (mut rx, rate) = rx.expect("the stream was built with a ring");
@@ -602,7 +605,9 @@ impl Controller {
                 if old.latency != c.latency {
                     (self.driver, self.monitor) = (None, None);
                 }
-                if (old.running, &old.input, &old.route, &old.monitor_device, old.monitor) != (c.running, &c.input, &c.route, &c.monitor_device, c.monitor) {
+                if (old.running, &old.input, &old.route, &old.monitor_device, old.monitor)
+                    != (c.running, &c.input, &c.route, &c.monitor_device, c.monitor)
+                {
                     self.dirty = true;
                     self.retry = Default::default();
                 }
@@ -729,7 +734,9 @@ impl Controller {
             other => other,
         };
         let monitor = match monitor {
-            Some(Ok(m)) if conflict(None, rn.as_deref(), mn.as_deref()) == Some(Conflict::MonitorIsRoute) => Some(Err((Reason::Loop, m.name))),
+            Some(Ok(m)) if conflict(None, rn.as_deref(), mn.as_deref()) == Some(Conflict::MonitorIsRoute) => {
+                Some(Err((Reason::Loop, m.name)))
+            }
             other => other,
         };
 
@@ -821,7 +828,12 @@ impl Controller {
         self.publish(Some(input), route, monitor);
     }
 
-    fn publish(&mut self, input: Option<Result<DeviceInfo, Failure>>, route: Option<Result<DeviceInfo, Failure>>, monitor: Option<Result<DeviceInfo, Failure>>) {
+    fn publish(
+        &mut self,
+        input: Option<Result<DeviceInfo, Failure>>,
+        route: Option<Result<DeviceInfo, Failure>>,
+        monitor: Option<Result<DeviceInfo, Failure>>,
+    ) {
         let unit = |open: Option<&Opened>, want: Option<Result<DeviceInfo, Failure>>, retry: &Retry, wanted: &Option<DeviceRef>| -> Unit {
             if let Some(o) = open {
                 return Unit { state: UnitState::Live, device: Some(o.name.clone()), rate: Some(o.rate), ..Default::default() };
@@ -977,7 +989,11 @@ impl Controller {
             for (k, (x, y)) in a.values.iter().zip(&b.values).enumerate() {
                 if x != y {
                     let (stage, param, value) = (i as u8, k as u8, *y);
-                    self.push(if voice { Command::VoiceParam { stage, param, value } } else { Command::SpaceParam { stage, param, value } });
+                    self.push(if voice {
+                        Command::VoiceParam { stage, param, value }
+                    } else {
+                        Command::SpaceParam { stage, param, value }
+                    });
                 }
             }
         }
@@ -1008,7 +1024,15 @@ mod tests {
 
     #[test]
     fn named_devices_are_never_swapped_for_others() {
-        let d = |id: &str, name: &str, def| DeviceInfo { id: id.into(), name: name.into(), is_default: def, virtual_route: None, capture: None, loopback: false, managed: false };
+        let d = |id: &str, name: &str, def| DeviceInfo {
+            id: id.into(),
+            name: name.into(),
+            is_default: def,
+            virtual_route: None,
+            capture: None,
+            loopback: false,
+            managed: false,
+        };
         let list = [d("1", "Mic A", true), d("2", "Mic B", false), d("3", "Twin", false), d("4", "Twin", false)];
         let want = |id: &str, name: &str| Some(DeviceRef { id: id.into(), name: name.into() });
         assert_eq!(resolve(&list, &None).unwrap().id, "1");

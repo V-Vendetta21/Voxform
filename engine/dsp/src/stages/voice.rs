@@ -439,11 +439,7 @@ impl VoiceStage {
             let f0 = self.sr / period;
             let lf = f0.log2();
             if li == 0 {
-                self.mean_log = if self.mean_log == 0.0 {
-                    lf
-                } else {
-                    self.mean_log + (lf - self.mean_log) * (1.0 / (f0 * 1.2)).min(1.0)
-                };
+                self.mean_log = if self.mean_log == 0.0 { lf } else { self.mean_log + (lf - self.mean_log) * (1.0 / (f0 * 1.2)).min(1.0) };
             }
             // Deviations are softly limited to about eight semitones so that exaggerated intonation
             // cannot throw the voice into another register on a single mistracked cycle.

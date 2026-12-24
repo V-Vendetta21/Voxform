@@ -22,7 +22,13 @@ fn pactl(args: &[&str]) -> String {
 }
 
 fn load_mic(name: &str, label: &str, feed: &str) -> String {
-    pactl(&["load-module", "module-remap-source", &format!("master={feed}.monitor"), &format!("source_name={name}"), &format!("source_properties=\"device.description='{label}'\"")])
+    pactl(&[
+        "load-module",
+        "module-remap-source",
+        &format!("master={feed}.monitor"),
+        &format!("source_name={name}"),
+        &format!("source_properties=\"device.description='{label}'\""),
+    ])
 }
 
 /// A continuous tone played into a sink by another process.
@@ -39,7 +45,9 @@ impl Tone {
             use std::io::Write;
             let mut n = 0u64;
             loop {
-                let b: Vec<u8> = (0..480).flat_map(|i| (0.25 * (std::f32::consts::TAU * hz * ((n + i) % 48_000) as f32 / 48_000.0).sin()).to_le_bytes()).collect();
+                let b: Vec<u8> = (0..480)
+                    .flat_map(|i| (0.25 * (std::f32::consts::TAU * hz * ((n + i) % 48_000) as f32 / 48_000.0).sin()).to_le_bytes())
+                    .collect();
                 n += 480;
                 if pipe.write_all(&b).is_err() {
                     return;
@@ -114,7 +122,13 @@ fn device(list: &[DeviceInfo], name: &str) -> Option<DeviceRef> {
 #[test]
 #[ignore = "needs a private PulseAudio server, see scripts/pulse-test.sh"]
 fn live_path() {
-    pactl(&["load-module", "module-null-sink", "sink_name=speakers", "rate=44100", "sink_properties=\"device.description='Desk Speakers'\""]);
+    pactl(&[
+        "load-module",
+        "module-null-sink",
+        "sink_name=speakers",
+        "rate=44100",
+        "sink_properties=\"device.description='Desk Speakers'\"",
+    ]);
     pactl(&["load-module", "module-null-sink", "sink_name=feed", "sink_properties=\"device.description='Feed'\""]);
     let mut mic_module = load_mic("usbmic", "Studio Mic", "feed");
     pactl(&["set-default-sink", "speakers"]);
@@ -236,7 +250,9 @@ fn live_path() {
     std::thread::sleep(Duration::from_millis(500));
     assert!(level(&record("speakers.monitor", 0.5), 440.0) > 0.15, "monitor without route");
     managed::create().unwrap();
-    let t = wait(&e, "route return", 6.0, |s| s.route.state == UnitState::Live && s.mic.state == UnitState::Live && s.monitor.state == UnitState::Live);
+    let t = wait(&e, "route return", 6.0, |s| {
+        s.route.state == UnitState::Live && s.mic.state == UnitState::Live && s.monitor.state == UnitState::Live
+    });
     println!("route back {t:.2} s after it returned");
     std::thread::sleep(Duration::from_millis(500));
     assert!(level(&record("voxform_mic", 0.5), 440.0) > 0.2);

@@ -53,7 +53,10 @@ fn pick(list: &[DeviceInfo], want: &str) -> Res<DeviceRef> {
         [] => Err(format!("no device matches \"{want}\"").into()),
         many => match many.iter().find(|d| d.id == want || d.name.to_lowercase() == w) {
             Some(d) => Ok(DeviceRef { id: d.id.clone(), name: d.name.clone() }),
-            None => Err(format!("\"{want}\" matches several devices: {}", many.iter().map(|d| d.name.as_str()).collect::<Vec<_>>().join(", ")).into()),
+            None => {
+                Err(format!("\"{want}\" matches several devices: {}", many.iter().map(|d| d.name.as_str()).collect::<Vec<_>>().join(", "))
+                    .into())
+            }
         },
     }
 }
@@ -122,7 +125,9 @@ fn unit(name: &str, u: &Unit) -> String {
     match u.state {
         UnitState::Off => format!("{name}: off"),
         UnitState::Live => format!("{name}: {dev} at {} Hz", u.rate.unwrap_or(0)),
-        UnitState::Waiting => format!("{name}: waiting for {dev} ({:?}{})", u.reason, u.detail.as_ref().map_or(String::new(), |d| format!(", {d}"))),
+        UnitState::Waiting => {
+            format!("{name}: waiting for {dev} ({:?}{})", u.reason, u.detail.as_ref().map_or(String::new(), |d| format!(", {d}")))
+        }
     }
 }
 
@@ -195,7 +200,8 @@ pub fn cmd_run(args: &Args) -> Res<()> {
             }
         }
     });
-    let end = args.get("seconds").map(|_| args.num("seconds", 0.0)).transpose()?.map(|s| Instant::now() + Duration::from_secs_f32(s.max(0.0)));
+    let end =
+        args.get("seconds").map(|_| args.num("seconds", 0.0)).transpose()?.map(|s| Instant::now() + Duration::from_secs_f32(s.max(0.0)));
     loop {
         match rx.recv_timeout(Duration::from_millis(200)) {
             Ok(l) => match console(&e, &mut cfg, &l) {

@@ -71,7 +71,11 @@ pub fn render(input: &[f32], sr: u32, voice: Option<&Preset>, space: Option<&Pre
 }
 
 pub fn cmd_render(args: &crate::Args) -> Res {
-    let [input, output] = args.pos.as_slice() else { return Err("usage: voxform render IN.wav OUT.wav [--voice ID] [--space ID] [--age N] [--intensity X] [--quality low|balanced|high]".into()) };
+    let [input, output] = args.pos.as_slice() else {
+        return Err(
+            "usage: voxform render IN.wav OUT.wav [--voice ID] [--space ID] [--age N] [--intensity X] [--quality low|balanced|high]".into(),
+        );
+    };
     let (data, sr) = read_wav(input)?;
     let mut voice = args.get("voice").map(load_preset).transpose()?;
     if let Some(age) = args.get("age") {
@@ -246,12 +250,15 @@ pub fn cmd_list() -> Res {
 /// Emits the stage tables, or a JSON Schema built from them.
 pub fn cmd_spec(args: &crate::Args) -> Res {
     if args.get("schema").is_none() {
-        println!("{}", serde_json::to_string_pretty(&serde_json::json!({
-            "schema": voxform_dsp::preset::SCHEMA,
-            "engine": voxform_dsp::preset::ENGINE_LEVEL,
-            "max_stages": voxform_dsp::preset::MAX_STAGES,
-            "stages": stages::STAGES,
-        }))?);
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&serde_json::json!({
+                "schema": voxform_dsp::preset::SCHEMA,
+                "engine": voxform_dsp::preset::ENGINE_LEVEL,
+                "max_stages": voxform_dsp::preset::MAX_STAGES,
+                "stages": stages::STAGES,
+            }))?
+        );
         return Ok(());
     }
     use serde_json::{json, Map, Value};
@@ -262,10 +269,13 @@ pub fn cmd_spec(args: &crate::Args) -> Res {
             for p in s.params {
                 let unit = if p.unit.is_empty() { String::new() } else { format!(" ({})", p.unit) };
                 let d = format!("{}{unit}. {}", p.label, p.help);
-                props.insert(p.id.into(), match p.curve {
-                    Curve::Choice(o) => json!({"enum": o, "default": o[p.default as usize], "description": d}),
-                    _ => json!({"type": "number", "minimum": p.min, "maximum": p.max, "default": p.default, "description": d}),
-                });
+                props.insert(
+                    p.id.into(),
+                    match p.curve {
+                        Curve::Choice(o) => json!({"enum": o, "default": o[p.default as usize], "description": d}),
+                        _ => json!({"type": "number", "minimum": p.min, "maximum": p.max, "default": p.default, "description": d}),
+                    },
+                );
             }
             json!({
                 "title": s.label, "description": s.summary, "type": "object",

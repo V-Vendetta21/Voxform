@@ -1,9 +1,14 @@
 //! Parsing, validation and migration of untrusted preset documents.
 
-use voxform_dsp::{library, preset::{Kind, Preset}};
+use voxform_dsp::{
+    library,
+    preset::{Kind, Preset},
+};
 
 fn doc(chain: &str) -> String {
-    format!(r#"{{"schema":1,"kind":"voice","id":"test.x","version":"1.0.0","name":"X","description":"","category":"custom","engine":1,"author":"T","license":"CC0-1.0","chain":{chain}}}"#)
+    format!(
+        r#"{{"schema":1,"kind":"voice","id":"test.x","version":"1.0.0","name":"X","description":"","category":"custom","engine":1,"author":"T","license":"CC0-1.0","chain":{chain}}}"#
+    )
 }
 fn errs(json: &str) -> String {
     Preset::parse(json).unwrap_err().iter().map(|i| i.to_string()).collect::<Vec<_>>().join("; ")

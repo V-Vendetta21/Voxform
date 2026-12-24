@@ -2,7 +2,13 @@
 
 mod common;
 use common::*;
-use voxform_dsp::{library, preset::{Kind, Resolved}, stages::{self, STAGES}, util::{Rng, MAX_BLOCK}, Chain, Command, LiveGraph, Quality};
+use voxform_dsp::{
+    library,
+    preset::{Kind, Resolved},
+    stages::{self, STAGES},
+    util::{Rng, MAX_BLOCK},
+    Chain, Command, LiveGraph, Quality,
+};
 
 fn signals(sr: f32) -> Vec<(&'static str, Vec<f32>)> {
     let n = (sr * 0.4) as usize;
@@ -33,7 +39,22 @@ fn every_stage_survives_extreme_valid_values() {
             }
         }
         for _ in 0..12 {
-            cases.push(s.params.iter().map(|p| if rng.unit() < 0.4 { if rng.unit() < 0.5 { p.min } else { p.max } } else { p.min + (p.max - p.min) * rng.unit() }).collect());
+            cases.push(
+                s.params
+                    .iter()
+                    .map(|p| {
+                        if rng.unit() < 0.4 {
+                            if rng.unit() < 0.5 {
+                                p.min
+                            } else {
+                                p.max
+                            }
+                        } else {
+                            p.min + (p.max - p.min) * rng.unit()
+                        }
+                    })
+                    .collect(),
+            );
         }
         for values in cases {
             for q in [Quality::Low, Quality::High] {

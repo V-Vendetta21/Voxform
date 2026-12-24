@@ -69,11 +69,7 @@ impl Smooth {
     pub fn step(&mut self) -> (f32, f32) {
         let from = self.cur;
         let next = from + (self.target - from) * self.coef;
-        self.cur = if (self.target - next).abs() <= 1e-5 * (1.0 + self.target.abs()) {
-            self.target
-        } else {
-            next
-        };
+        self.cur = if (self.target - next).abs() <= 1e-5 * (1.0 + self.target.abs()) { self.target } else { next };
         (from, self.cur)
     }
 }

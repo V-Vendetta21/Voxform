@@ -100,8 +100,16 @@ struct Voice {
 pub enum Command {
     Voice(Box<Chain>),
     Space(Box<Chain>),
-    VoiceParam { stage: u8, param: u8, value: f32 },
-    SpaceParam { stage: u8, param: u8, value: f32 },
+    VoiceParam {
+        stage: u8,
+        param: u8,
+        value: f32,
+    },
+    SpaceParam {
+        stage: u8,
+        param: u8,
+        value: f32,
+    },
     VoiceGain(f32),
     SpaceGain(f32),
     Trim(f32),
@@ -314,9 +322,7 @@ impl LiveGraph {
                     None => self.trash(Garbage::Play(p)),
                 }
             }
-            Command::StopSound(id) => {
-                self.sounds.iter_mut().flatten().filter(|v| v.play.id == id).for_each(|v| v.stopping = true)
-            }
+            Command::StopSound(id) => self.sounds.iter_mut().flatten().filter(|v| v.play.id == id).for_each(|v| v.stopping = true),
             Command::StopAllSounds => self.sounds.iter_mut().flatten().for_each(|v| v.stopping = true),
             Command::Probe(on) => self.probe.set(if on { 0.045 } else { 0.0 }),
             Command::ClearFault => {

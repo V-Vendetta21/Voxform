@@ -6,7 +6,8 @@ use voxform_dsp::util::{Biquad, Rng};
 
 pub const SR: f32 = 48_000.0;
 
-const VOWELS: [[f32; 3]; 5] = [[730.0, 1090.0, 2440.0], [270.0, 2290.0, 3010.0], [300.0, 870.0, 2240.0], [530.0, 1840.0, 2480.0], [570.0, 840.0, 2410.0]];
+const VOWELS: [[f32; 3]; 5] =
+    [[730.0, 1090.0, 2440.0], [270.0, 2290.0, 3010.0], [300.0, 870.0, 2240.0], [530.0, 1840.0, 2480.0], [570.0, 840.0, 2410.0]];
 
 pub fn speech(f0: f32, seconds: f32, sr: f32) -> Vec<f32> {
     let n = (seconds * sr) as usize;
@@ -69,11 +70,15 @@ pub fn pitch(x: &[f32], sr: f32) -> Option<f32> {
 
 pub fn median_pitch(x: &[f32], sr: f32) -> f32 {
     let win = (sr * 0.06) as usize;
-    let mut v: Vec<f32> = x.chunks((sr * 0.02) as usize).scan(0, |at, c| {
-        let i = *at;
-        *at += c.len();
-        Some(i)
-    }).filter_map(|i| x.get(i..i + win).and_then(|w| pitch(w, sr))).collect();
+    let mut v: Vec<f32> = x
+        .chunks((sr * 0.02) as usize)
+        .scan(0, |at, c| {
+            let i = *at;
+            *at += c.len();
+            Some(i)
+        })
+        .filter_map(|i| x.get(i..i + win).and_then(|w| pitch(w, sr)))
+        .collect();
     v.sort_by(f32::total_cmp);
     v.get(v.len() / 2).copied().unwrap_or(0.0)
 }
@@ -89,7 +94,13 @@ pub fn bands(x: &[f32], sr: f32, n: usize) -> Vec<f32> {
             let hz = 110.0 * (9000.0f32 / 110.0).powf(k as f32 / (n - 1) as f32);
             let mut f = [Biquad::identity(); 2];
             f.iter_mut().for_each(|b| b.bandpass(sr, hz, 4.0));
-            let e: f32 = x.iter().map(|v| { let y = f[0].tick(*v); f[1].tick(y).powi(2) }).sum();
+            let e: f32 = x
+                .iter()
+                .map(|v| {
+                    let y = f[0].tick(*v);
+                    f[1].tick(y).powi(2)
+                })
+                .sum();
             10.0 * (e / x.len() as f32).max(1e-12).log10()
         })
         .collect()

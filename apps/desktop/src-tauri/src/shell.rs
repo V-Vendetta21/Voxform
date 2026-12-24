@@ -28,7 +28,8 @@ pub struct Ctx {
     /// Last state sent to the windows.
     sent: Mutex<String>,
     shortcuts: Mutex<Registered>,
-    overlay: Mutex<Option<Overlay>>,
+    /// The overlay as last shown, and its size.
+    overlay: Mutex<Option<(Overlay, LogicalSize<f64>)>>,
     /// Where the user dragged the overlay to, until [`pump`] stores it.
     moved: Mutex<Option<(i32, i32)>>,
     autostart: Mutex<Option<bool>>,
@@ -60,15 +61,51 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::Builder::new().args(["--hidden"]).build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
-            cmd::snapshot, cmd::about, cmd::patch, cmd::action, cmd::select, cmd::dismiss_notice,
-            cmd::devices, cmd::create_route, cmd::remove_route, cmd::verify_route, cmd::clear_fault,
-            cmd::cards, cmd::preset, cmd::timeline, cmd::draft, cmd::save_preset, cmd::save_age, cmd::delete_preset, cmd::measure, cmd::trace,
-            cmd::board, cmd::play_sound, cmd::stop_sound, cmd::update_sound, cmd::delete_sound, cmd::reorder_sounds,
-            cmd::add_collection, cmd::rename_collection, cmd::delete_collection,
-            cmd::set_shortcut, cmd::reset_shortcuts, cmd::capture_shortcut,
-            cmd::news, cmd::check_packs, cmd::install_pack, cmd::factory_reset,
-            cmd::open_control, cmd::import_preset, cmd::export_preset, cmd::import_pack, cmd::export_settings, cmd::import_settings,
-            cmd::import_sounds, cmd::open_link, cmd::open_data_folder,
+            cmd::snapshot,
+            cmd::about,
+            cmd::patch,
+            cmd::action,
+            cmd::select,
+            cmd::dismiss_notice,
+            cmd::devices,
+            cmd::create_route,
+            cmd::remove_route,
+            cmd::verify_route,
+            cmd::clear_fault,
+            cmd::cards,
+            cmd::preset,
+            cmd::timeline,
+            cmd::draft,
+            cmd::save_preset,
+            cmd::save_age,
+            cmd::delete_preset,
+            cmd::measure,
+            cmd::trace,
+            cmd::board,
+            cmd::play_sound,
+            cmd::stop_sound,
+            cmd::update_sound,
+            cmd::delete_sound,
+            cmd::reorder_sounds,
+            cmd::add_collection,
+            cmd::rename_collection,
+            cmd::delete_collection,
+            cmd::set_shortcut,
+            cmd::reset_shortcuts,
+            cmd::capture_shortcut,
+            cmd::news,
+            cmd::check_packs,
+            cmd::install_pack,
+            cmd::factory_reset,
+            cmd::open_control,
+            cmd::import_preset,
+            cmd::export_preset,
+            cmd::import_pack,
+            cmd::export_settings,
+            cmd::import_settings,
+            cmd::import_sounds,
+            cmd::open_link,
+            cmd::open_data_folder,
         ])
         .setup(move |a| {
             let dir = a.path().app_data_dir()?;
@@ -264,22 +301,25 @@ fn register(h: &AppHandle, c: &Ctx, s: &Settings) {
     reg.map = Some(want);
 }
 
-/// Logical size of the overlay window.
-fn overlay_size(o: &Overlay) -> LogicalSize<f64> {
+/// Logical size of the overlay window. The numbers follow overlay.css.
+fn overlay_size(o: &Overlay, pins: usize) -> LogicalSize<f64> {
     let k = match o.size {
         OverlaySize::Small => 0.85,
         OverlaySize::Medium => 1.0,
         OverlaySize::Large => 1.25,
     };
-    let (w, hh) = if o.expanded { (348.0, 344.0) } else { (348.0, 52.0) };
-    LogicalSize::new(w * k, hh * k)
+    // One button more than there are pins, for the plain voice, in two columns.
+    let rows = (pins + 2) / 2;
+    let hh = if o.expanded { 170.0 + 34.0 * rows as f64 } else { 52.0 };
+    LogicalSize::new(348.0 * k, hh * k)
 }
 
 fn overlay(h: &AppHandle, c: &Ctx, s: &Settings) {
     let mut last = c.overlay.lock().unwrap();
     let want = &s.overlay;
     let window = h.get_webview_window("overlay");
-    if last.as_ref() == Some(want) && window.is_some() == want.enabled {
+    let size = overlay_size(want, s.pins.len());
+    if last.as_ref().is_some_and(|l| l.0 == *want && l.1 == size) && window.is_some() == want.enabled {
         return;
     }
     if !want.enabled {
@@ -287,10 +327,9 @@ fn overlay(h: &AppHandle, c: &Ctx, s: &Settings) {
         if let Some(w) = window {
             let _ = w.destroy();
         }
-        *last = Some(want.clone());
+        *last = Some((want.clone(), size));
         return;
     }
-    let size = overlay_size(want);
     let (w, fresh) = match window {
         Some(w) => (w, false),
         None => {
@@ -300,7 +339,8 @@ fn overlay(h: &AppHandle, c: &Ctx, s: &Settings) {
                 .decorations(false)
                 .transparent(true)
                 .shadow(false)
-                .resizable(false)
+                // GTK gives a window that cannot be resized the natural height of its web view.
+                .resizable(cfg!(target_os = "linux"))
                 .always_on_top(true)
                 .visible_on_all_workspaces(true)
                 .skip_taskbar(true)
@@ -317,8 +357,10 @@ fn overlay(h: &AppHandle, c: &Ctx, s: &Settings) {
             }
         }
     };
-    let resized = fresh || last.as_ref().is_none_or(|l| (l.expanded, l.size) != (want.expanded, want.size));
+    let resized = fresh || last.as_ref().is_none_or(|l| l.1 != size);
     if resized {
+        let _ = w.set_min_size(Some(size));
+        let _ = w.set_max_size(Some(size));
         let _ = w.set_size(size);
     }
     let mut stored = want.clone();
@@ -326,7 +368,7 @@ fn overlay(h: &AppHandle, c: &Ctx, s: &Settings) {
         let p = place(&w, want.position, size);
         let _ = w.set_position(p);
         stored.position = want.position.map(|_| (p.x, p.y));
-    } else if last.as_ref().is_some_and(|l| l.position != want.position) && want.position.is_none() {
+    } else if last.as_ref().is_some_and(|l| l.0.position != want.position) && want.position.is_none() {
         let _ = w.set_position(place(&w, None, size));
     }
     let _ = w.set_ignore_cursor_events(want.click_through);
@@ -336,7 +378,7 @@ fn overlay(h: &AppHandle, c: &Ctx, s: &Settings) {
     } else {
         let _ = w.hide();
     }
-    *last = Some(stored);
+    *last = Some((stored, size));
 }
 
 /// Keeps the overlay completely on a connected screen, also after a monitor was removed.
@@ -362,7 +404,7 @@ fn place(w: &WebviewWindow, want: Option<(i32, i32)>, size: LogicalSize<f64>) ->
 fn keep_position(c: &Ctx) {
     let Some(p) = c.moved.lock().unwrap().take() else { return };
     let mut o = c.overlay.lock().unwrap();
-    if let Some(o) = o.as_mut().filter(|o| o.enabled && o.visible && o.position != Some(p)) {
+    if let Some((o, _)) = o.as_mut().filter(|o| o.0.enabled && o.0.visible && o.0.position != Some(p)) {
         let first = o.position.is_none();
         o.position = Some(p);
         // Without a stored position the first report is the default placement, not a drag.
@@ -383,11 +425,8 @@ fn pump(h: AppHandle) {
         if c.quitting.load(Relaxed) {
             return;
         }
-        let seen: Vec<WebviewWindow> = h
-            .webview_windows()
-            .into_values()
-            .filter(|w| w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false))
-            .collect();
+        let seen: Vec<WebviewWindow> =
+            h.webview_windows().into_values().filter(|w| w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false)).collect();
         if seen.is_empty() {
             // Nobody is looking: no meters, no webview work.
             std::thread::sleep(Duration::from_millis(200));
