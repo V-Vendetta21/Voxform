@@ -91,6 +91,26 @@ speaker. The clips are short, so one word is about 4 %.
 | Glitch, Broken Signal | 39 to 57 | 57 to 64 | 43 to 57 |
 | Timeline, every decade | up to 21 | up to 21 | up to 21 |
 
+## Live audio on Windows
+
+`scripts/windows-sound.ps1` and `scripts/windows-smoke.ps1` run on a virtual machine with Windows Server 2025 for
+every push. It has no sound card, so Voicemeeter stands in for the microphone and headphones of a person.
+Verified:
+
+- the official VB-CABLE package is downloaded, matches its checksum, installs, and is found without a restart
+- when Windows keeps programs away from the microphone, the app says that instead of just failing
+- the route test passes, a tone arrives at the other end of the cable at its original level, and 200 changes of
+  voice in 20 seconds caused 1 interruption
+- with **Use Voxform in all applications**, the cable is the default microphone within a quarter of a second,
+  and another program that uses the default one listens to it
+- the old default microphone comes back after switching off, closing, a crash with a later start, and
+  uninstalling
+
+This does not show that it works on every computer. The machine accepts test-signed drivers, which an ordinary
+Windows does not; VB-CABLE carries a regular signature by Microsoft, so that should make no difference. The
+test installs the driver with VB-Audio's silent switch, while people press **Install Driver**. The app estimated
+a delay of about 80 ms there. That is an estimate on a virtual machine, not a measurement.
+
 ## The application on a virtual screen
 
 Walked through by hand on Linux under X11: setup with creating and testing the route, all pages, global
@@ -102,7 +122,7 @@ importing and playing sounds, closing to the tray while audio continues.
 Nobody has done any of this yet:
 
 - **Listening tests by people**, other than through the measurements above
-- **Sound on a real Windows computer**: real microphones, VB-CABLE or Voicemeeter, Bluetooth, sleep and wake
+- **Sound on a real Windows computer**: real microphones and sound cards, Bluetooth, sleep and wake
 - **Discord, OBS, games and browsers** receiving the voice on Windows
 - Overlay above real games, several screens with different scaling
 - Screen readers

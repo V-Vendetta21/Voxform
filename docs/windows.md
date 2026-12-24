@@ -11,7 +11,7 @@ cables, picks the matching ends, and tests them with a short tone.
 
 | Cable | Choose in Voxform | Choose in the other application |
 | --- | --- | --- |
-| [VB-CABLE](https://vb-audio.com/Cable/) | CABLE Input, or Speakers (VB-Audio Virtual Cable) | CABLE Output |
+| [VB-CABLE](https://vb-audio.com/Cable/) | CABLE Input | CABLE Output |
 | [Voicemeeter](https://vb-audio.com/Voicemeeter/) | Voicemeeter Input | Voicemeeter Out B1 |
 
 These are products of VB-Audio Software with their own licence, and Voxform does not contain them.
@@ -46,11 +46,11 @@ Most programs record from the default microphone unless told otherwise. With thi
 cable is the default microphone **while the voice changer is on**, for ordinary programs and for calls. Voxform
 itself keeps listening to your real one, by name.
 
-- Programs set to "Default" follow, most of them at once, some after a restart of the program. A program in
+- Programs set to "Default" follow. Some do so at once, some only after a restart of the program. A program in
   which you picked a certain microphone keeps it.
-- Your microphone comes back when you turn off the voice changer or the switch, quit Voxform, log out or
-  uninstall it. After a crash the default stays on the cable, which is silent. Starting Voxform again or logging
-  in again repairs that.
+- Your microphone comes back when you turn off the voice changer or the switch, quit Voxform or uninstall it.
+  If Voxform had no chance to do that, for example after a crash, the default stays on the cable, which is
+  silent. The next login or the next start of Voxform repairs it.
 - If you choose another default microphone in Windows, Voxform leaves it and tells you. If Windows itself
   switches to a headset you just plugged in, Voxform switches back, so that nobody suddenly hears your real
   voice.

@@ -118,7 +118,7 @@ export function Download() {
           <tbody>
             <tr>
               <th scope="row">Windows 10 and 11</th>
-              <td>Main target. Installs, starts and passes the engine tests on a build server. Real sound hardware is still to be tested.</td>
+              <td>Main target. Installed and tested with live sound through VB-CABLE on a virtual machine. Real sound hardware is still to be tested.</td>
               <td>
                 A virtual cable from another maker. Voxform can get <Out href="https://vb-audio.com/Cable/">VB-CABLE</Out> for you and open its setup. It is a driver, so it needs administrator rights and perhaps a restart. <Out href={doc('docs/windows.md')}>Why</Out>
               </td>

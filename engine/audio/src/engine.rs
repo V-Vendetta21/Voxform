@@ -624,6 +624,8 @@ impl Controller {
             Msg::Devices(tx) => {
                 self.refresh();
                 let _ = tx.send(self.list.clone());
+                // Asking puts off the next check, so a device that is back has to be opened now.
+                self.reconcile();
             }
             Msg::Lost { unit, epoch, why } => {
                 if self.epochs[unit as usize] == epoch {

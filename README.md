@@ -37,7 +37,7 @@ the Timeline, and your game, call or stream hears it. No account, no cloud, no r
 
 | | State | Virtual microphone |
 | --- | --- | --- |
-| **Windows 10, 11** | Main target. Builds, installs, starts and passes the engine tests on a build server. Sound through real hardware is not verified yet. | Needs a virtual cable. The app gets [VB-CABLE](https://vb-audio.com/Cable/) from its maker for you, if you ask it to. [Why](docs/windows.md) |
+| **Windows 10, 11** | Main target. Installed and tested with live sound through VB-CABLE on a virtual machine. Real sound hardware is not verified yet. | Needs a virtual cable. The app gets [VB-CABLE](https://vb-audio.com/Cable/) from its maker for you, if you ask it to. [Why](docs/windows.md) |
 | **Linux** (PulseAudio, PipeWire) | Experimental. Live audio is tested automatically from microphone to another application. | Created by Voxform, no driver needed |
 | **macOS** | Untested | |
 

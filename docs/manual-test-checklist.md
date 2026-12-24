@@ -1,7 +1,7 @@
 # Manual test checklist
 
-Automated tests cover signal processing, settings, the interface, live audio through a virtual microphone
-on Linux, and installing and starting on Windows. They cannot judge how something sounds, or replace a real
+Automated tests cover signal processing, settings, the interface, live audio through virtual devices on Linux
+and Windows, and installing and starting on Windows. They cannot judge how something sounds, or replace a real
 sound card, driver, game or call. Go through this list on a real computer before calling a version ready.
 
 Note the Windows version, sound hardware, cable product and version, and the result of each line.

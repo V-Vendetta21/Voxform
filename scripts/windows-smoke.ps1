@@ -62,8 +62,14 @@ public static class Mic { public static string Id(int role) { IDevice d; string 
   $mine = Default-Microphone
   "Default microphone: $mine"
   if ($mine -match 'CABLE|\+') { throw 'This needs one microphone that is not the cable.' }
-  $route = (Get-PnpDevice -Class AudioEndpoint -Status OK | Where-Object FriendlyName -match '^(Speakers|CABLE Input) \(VB-Audio Virtual Cable\)$').FriendlyName
-  @{ schema = 2; onboarded = $true; everywhere = $true; audio = @{ running = $true; input = @{ id = ''; name = $mine }; route = @{ id = ''; name = $route } } } |
+  # By id: the names here are those of the device manager, and the sound settings use others.
+  $route = Get-PnpDevice -Class AudioEndpoint -Status OK | Where-Object FriendlyName -match '^(Speakers|CABLE Input) \(VB-Audio Virtual Cable\)$' | Select-Object -First 1
+  $audio = @{
+    running = $true
+    input = @{ id = "wasapi:$([Mic]::Id(0))"; name = $mine }
+    route = @{ id = "wasapi:$($route.InstanceId.Split('\')[-1].ToLower())"; name = $route.FriendlyName }
+  }
+  @{ schema = 2; onboarded = $true; everywhere = $true; audio = $audio } |
     ConvertTo-Json -Depth 5 | Set-Content (Join-Path $data 'settings.json')
   $app = Start-Process $exe -PassThru
   Start-Sleep 10
