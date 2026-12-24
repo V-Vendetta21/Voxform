@@ -1,0 +1,21 @@
+[package]
+name = "voxform-app"
+description = "State, storage and rules of the Voxform desktop app, independent of any window system"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+voxform-dsp.workspace = true
+voxform-audio.workspace = true
+voxform-platform.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11.3"
+ureq = { version = "3.6.0", default-features = false, features = ["rustls", "platform-verifier"] }
+
+[dev-dependencies]
+sha2 = "0.11.3"

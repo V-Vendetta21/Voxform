@@ -1,0 +1,34 @@
+[package]
+name = "voxform-desktop"
+description = "Voxform desktop application"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "voxform-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+voxform-app.workspace = true
+voxform-audio.workspace = true
+voxform-platform.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2.13.1", features = ["tray-icon"] }
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-global-shortcut = "2.4.1"
+tauri-plugin-opener = "2.7.3"
+tauri-plugin-single-instance = "2.5.5"
+
+[features]
+default = ["custom-protocol"]
+# Serves the built interface from inside the binary. Turned off by `tauri dev`.
+custom-protocol = ["tauri/custom-protocol"]

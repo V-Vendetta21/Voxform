@@ -1,0 +1,13 @@
+{
+  "name": "voxform",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/desktop", "apps/website"],
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "check": "npm run check --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "app": "npm run app -w apps/desktop",
+    "site": "npm run dev -w apps/website"
+  }
+}

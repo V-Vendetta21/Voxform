@@ -1,0 +1,42 @@
+.vx-seg {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  padding: 2px;
+  background: var(--bg-2);
+  border-radius: var(--r-2);
+}
+.vx-seg__thumb {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: calc((100% - 4px) / var(--count));
+  translate: calc(var(--index) * 100%) 0;
+  background: var(--bg);
+  border-radius: calc(var(--r-2) - 2px);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: translate var(--slow) var(--ease);
+}
+.vx-seg button {
+  position: relative;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: 500 13px/1 var(--font);
+  white-space: nowrap;
+  border-radius: calc(var(--r-2) - 2px);
+  transition: color var(--fast);
+}
+.vx-seg button:hover:not(:disabled),
+.vx-seg button[aria-checked='true'] {
+  color: var(--text);
+}
+.vx-seg[aria-disabled='true'] {
+  opacity: 0.45;
+}
+@media (forced-colors: active) {
+  .vx-seg__thumb {
+    background: Highlight;
+  }
+}

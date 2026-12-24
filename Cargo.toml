@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["engine/dsp", "engine/platform", "engine/audio", "engine/cli", "engine/wasm"]
-default-members = ["engine/dsp", "engine/platform", "engine/audio", "engine/cli"]
+members = ["engine/dsp", "engine/platform", "engine/audio", "engine/cli", "engine/wasm", "apps/desktop/core", "apps/desktop/src-tauri"]
+default-members = ["engine/dsp", "engine/platform", "engine/audio", "engine/cli", "apps/desktop/core"]
 
 [workspace.package]
 version = "0.1.0"
@@ -14,6 +14,7 @@ repository = "https://github.com/V-Vendetta21/Voxform"
 voxform-dsp = { path = "engine/dsp" }
 voxform-platform = { path = "engine/platform" }
 voxform-audio = { path = "engine/audio" }
+voxform-app = { path = "apps/desktop/core" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 

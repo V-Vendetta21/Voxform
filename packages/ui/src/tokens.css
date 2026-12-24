@@ -1,0 +1,71 @@
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+@import '@fontsource-variable/martian-mono/wght.css';
+
+:root {
+  color-scheme: dark;
+
+  /* Graphite, from the back of the window to its controls. */
+  --bg: #0c0d10;
+  --bg-1: #121419;
+  --bg-2: #191c23;
+  --bg-3: #222631;
+  --line: #252933;
+  --line-strong: #3a404e;
+
+  --text: #eeece6;
+  --text-2: #a9adb8;
+  --text-3: #858a97;
+
+  /* Indigo marks a choice. Cyan marks audio that is flowing right now, and nothing else. */
+  --accent: #6c5cff;
+  --accent-soft: #28235c;
+  --accent-text: #b1a7ff;
+  --on-accent: #ffffff;
+  --signal: #43dbe3;
+  --signal-soft: #123a40;
+  --warn: #f2b552;
+  --warn-soft: #3a2c12;
+  --bad: #ff7a70;
+  --bad-soft: #421c1b;
+
+  --font: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  /* Readouts: levels, times, semitones. Fixed width keeps them still while they change. */
+  --mono: 'Martian Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+
+  --r-1: 4px;
+  --r-2: 7px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 120ms;
+  --slow: 260ms;
+}
+
+:root[data-contrast='high'] {
+  --bg: #000;
+  --bg-1: #0a0b0d;
+  --bg-2: #14161b;
+  --bg-3: #20242d;
+  --line: #59606f;
+  --line-strong: #98a0b0;
+  --text: #fff;
+  --text-2: #dcdfe6;
+  --text-3: #c0c5cf;
+  --accent: #8577ff;
+  --accent-soft: #37307f;
+  --accent-text: #d3ccff;
+  --on-accent: #000;
+  --signal: #6af2f9;
+  --warn: #ffd07a;
+  --bad: #ffa69f;
+}
+
+:root[data-motion='reduced'] {
+  --fast: 0ms;
+  --slow: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) {
+    --fast: 0ms;
+    --slow: 0ms;
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "@voxform/desktop",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "app": "tauri dev",
+    "bundle": "tauri build"
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.2.8",
+    "@fontsource-variable/martian-mono": "^5.2.7",
+    "@tauri-apps/api": "2.13.0",
+    "@voxform/ui": "*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "happy-dom": "^20.0.0",
+    "typescript": "~7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

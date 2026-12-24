@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "windows",
+  "description": "The interface may listen to events and drag the overlay. Files, processes and the network are only reachable through Voxform's own commands.",
+  "windows": ["main", "overlay"],
+  "permissions": ["core:event:default", "core:app:default", "core:window:allow-start-dragging"]
+}

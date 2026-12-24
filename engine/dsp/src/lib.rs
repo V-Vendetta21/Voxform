@@ -11,6 +11,7 @@ pub mod library;
 pub mod limiter;
 pub mod preset;
 pub mod stages;
+pub mod trace;
 pub mod util;
 
 pub use chain::Chain;
