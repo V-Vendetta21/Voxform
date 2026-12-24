@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.clean",
+  "version": "1.0.0",
+  "name": "Clean",
+  "description": "Your own voice, tidied: rumble out, presence in, levels evened.",
+  "category": "natural",
+  "tags": [
+    "subtle",
+    "everyday"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 6.4,
+  "chain": [
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 2.0,
+        "high_hz": 8500.0,
+        "low_db": -3.0,
+        "low_hz": 130.0,
+        "mid_db": 2.2,
+        "mid_hz": 3000.0,
+        "mid_q": 0.8
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "attack": 8.0,
+        "makeup": 4.0,
+        "ratio": 2.6,
+        "release": 140.0,
+        "threshold": -26.0
+      }
+    }
+  ]
+}

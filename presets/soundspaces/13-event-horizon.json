@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.event-horizon",
+  "version": "1.0.0",
+  "name": "Event Horizon",
+  "description": "Time runs long here. Each word falls inward and never lands.",
+  "category": "fiction",
+  "tags": [
+    "huge",
+    "drifting"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": -0.4,
+  "chain": [
+    {
+      "stage": "echo",
+      "params": {
+        "feedback": 0.62,
+        "mix": 0.4,
+        "time": 480.0,
+        "tone": 3000.0,
+        "wow": 1.0
+      }
+    },
+    {
+      "stage": "ring",
+      "params": {
+        "hz": 2.5,
+        "mix": 0.5,
+        "mode": "shift"
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 3800.0,
+        "decay": 12.0,
+        "early": 0.0,
+        "low_cut": 90.0,
+        "mix": 0.44,
+        "motion": 1.0,
+        "predelay": 80.0,
+        "size": 1.0
+      }
+    }
+  ]
+}

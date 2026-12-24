@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.cave",
+  "version": "1.0.0",
+  "name": "Cave",
+  "description": "Wet stone, distinct slaps, then a dark rumble.",
+  "category": "rooms",
+  "tags": [
+    "large",
+    "dark"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": -2.3,
+  "chain": [
+    {
+      "stage": "echo",
+      "params": {
+        "feedback": 0.42,
+        "mix": 0.4,
+        "time": 215.0,
+        "tone": 2100.0
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 2300.0,
+        "decay": 5.5,
+        "early": 1.0,
+        "low_cut": 60.0,
+        "mix": 0.4,
+        "predelay": 55.0,
+        "size": 1.0
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "low_db": 2.0,
+        "low_hz": 160.0
+      }
+    }
+  ]
+}

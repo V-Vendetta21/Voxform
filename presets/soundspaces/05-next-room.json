@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.next-room",
+  "version": "1.0.0",
+  "name": "Next Room",
+  "description": "Heard through a closed door. Mostly low end and guesswork.",
+  "category": "rooms",
+  "tags": [
+    "muffled"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 0.4,
+  "chain": [
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 780.0,
+        "low_cut": 70.0,
+        "resonance": 0.1
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 1200.0,
+        "decay": 0.7,
+        "early": 0.8,
+        "mix": 0.3,
+        "size": 0.3
+      }
+    }
+  ]
+}

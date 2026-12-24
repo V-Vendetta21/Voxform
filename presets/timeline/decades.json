@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "kind": "timeline",
+  "id": "timeline.decades",
+  "version": "1.0.0",
+  "name": "Decades",
+  "description": "One continuous morph along an age-inspired scale. A creative effect, not an age estimate.",
+  "category": "timeline",
+  "tags": [
+    "signature"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 0.0,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "tremor_rate": 5.2
+      }
+    },
+    {
+      "stage": "breath",
+      "params": {
+        "amount": 0,
+        "tilt": 0
+      }
+    },
+    {
+      "stage": "drive",
+      "params": {
+        "drive": 12,
+        "shape": "tube",
+        "tone": 6000,
+        "mix": 0
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "low_hz": 190,
+        "mid_hz": 1500,
+        "mid_q": 0.7,
+        "high_hz": 5200
+      }
+    }
+  ],
+  "anchors": [
+    {
+      "age": 10,
+      "label": "Youthful",
+      "params": {
+        "voice.pitch": 7.5,
+        "voice.formant": 4.6,
+        "voice.intonation": 1.3,
+        "voice.jitter": 0,
+        "voice.shimmer": 0,
+        "voice.tremor": 0,
+        "voice.fry": 0,
+        "breath.amount": 0.05,
+        "eq.low_db": -5,
+        "eq.mid_db": 1,
+        "eq.high_db": 2,
+        "drive.mix": 0
+      }
+    },
+    {
+      "age": 20,
+      "label": "Young adult",
+      "params": {
+        "voice.pitch": 2.4,
+        "voice.formant": 1.6,
+        "voice.intonation": 1.12,
+        "voice.jitter": 0,
+        "voice.shimmer": 0,
+        "voice.tremor": 0,
+        "voice.fry": 0,
+        "breath.amount": 0,
+        "eq.low_db": -2,
+        "eq.mid_db": 0.5,
+        "eq.high_db": 1.2,
+        "drive.mix": 0
+      }
+    },
+    {
+      "age": 30,
+      "label": "Natural",
+      "params": {
+        "voice.pitch": 0,
+        "voice.formant": 0,
+        "voice.intonation": 1,
+        "voice.jitter": 0,
+        "voice.shimmer": 0,
+        "voice.tremor": 0,
+        "voice.fry": 0,
+        "breath.amount": 0,
+        "eq.low_db": 0,
+        "eq.mid_db": 0,
+        "eq.high_db": 0,
+        "drive.mix": 0
+      }
+    },
+    {
+      "age": 40,
+      "label": "Settled",
+      "params": {
+        "voice.pitch": -1.0,
+        "voice.formant": -0.7,
+        "voice.intonation": 0.97,
+        "voice.jitter": 0,
+        "voice.shimmer": 0,
+        "voice.tremor": 0,
+        "voice.fry": 0,
+        "breath.amount": 0,
+        "eq.low_db": 1.2,
+        "eq.mid_db": 0,
+        "eq.high_db": -0.4,
+        "drive.mix": 0
+      }
+    },
+    {
+      "age": 50,
+      "label": "Mature",
+      "params": {
+        "voice.pitch": -1.9,
+        "voice.formant": -1.3,
+        "voice.intonation": 0.93,
+        "voice.jitter": 0.04,
+        "voice.shimmer": 0.03,
+        "voice.tremor": 0.03,
+        "voice.fry": 0,
+        "breath.amount": 0.02,
+        "eq.low_db": 2,
+        "eq.mid_db": 0.3,
+        "eq.high_db": -1.2,
+        "drive.mix": 0.03
+      }
+    },
+    {
+      "age": 60,
+      "label": "Seasoned",
+      "params": {
+        "voice.pitch": -2.2,
+        "voice.formant": -1.6,
+        "voice.intonation": 0.89,
+        "voice.jitter": 0.12,
+        "voice.shimmer": 0.1,
+        "voice.tremor": 0.1,
+        "voice.fry": 0.02,
+        "breath.amount": 0.08,
+        "eq.low_db": 1.6,
+        "eq.mid_db": 0.8,
+        "eq.high_db": -2.2,
+        "drive.mix": 0.06
+      }
+    },
+    {
+      "age": 70,
+      "label": "Elder",
+      "params": {
+        "voice.pitch": -1.8,
+        "voice.formant": -1.6,
+        "voice.intonation": 0.85,
+        "voice.jitter": 0.22,
+        "voice.shimmer": 0.19,
+        "voice.tremor": 0.24,
+        "voice.fry": 0.06,
+        "breath.amount": 0.17,
+        "eq.low_db": 0.6,
+        "eq.mid_db": 1.4,
+        "eq.high_db": -3.2,
+        "drive.mix": 0.1
+      }
+    },
+    {
+      "age": 80,
+      "label": "Venerable",
+      "params": {
+        "voice.pitch": -1.2,
+        "voice.formant": -1.5,
+        "voice.intonation": 0.81,
+        "voice.jitter": 0.33,
+        "voice.shimmer": 0.29,
+        "voice.tremor": 0.42,
+        "voice.fry": 0.12,
+        "breath.amount": 0.28,
+        "eq.low_db": -0.6,
+        "eq.mid_db": 2,
+        "eq.high_db": -4.2,
+        "drive.mix": 0.14
+      }
+    },
+    {
+      "age": 90,
+      "label": "Fragile",
+      "params": {
+        "voice.pitch": -0.6,
+        "voice.formant": -1.5,
+        "voice.intonation": 0.77,
+        "voice.jitter": 0.45,
+        "voice.shimmer": 0.4,
+        "voice.tremor": 0.6,
+        "voice.fry": 0.2,
+        "breath.amount": 0.4,
+        "eq.low_db": -1.8,
+        "eq.mid_db": 2.6,
+        "eq.high_db": -5.2,
+        "drive.mix": 0.18
+      }
+    },
+    {
+      "age": 100,
+      "label": "Ancient",
+      "params": {
+        "voice.pitch": -0.4,
+        "voice.formant": -1.9,
+        "voice.intonation": 0.7,
+        "voice.jitter": 0.6,
+        "voice.shimmer": 0.52,
+        "voice.tremor": 0.82,
+        "voice.fry": 0.32,
+        "breath.amount": 0.55,
+        "eq.low_db": -2.6,
+        "eq.mid_db": 3.2,
+        "eq.high_db": -6.2,
+        "drive.mix": 0.25
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.call-clarity",
+  "version": "1.0.0",
+  "name": "Call Clarity",
+  "description": "Cuts through laptop speakers and noisy rooms. Function over flattery.",
+  "category": "utility",
+  "tags": [
+    "calls",
+    "clear"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 9.6,
+  "chain": [
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 9500.0,
+        "low_cut": 150.0
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -2.0,
+        "high_hz": 7000.0,
+        "low_db": -5.0,
+        "low_hz": 250.0,
+        "mid_db": 6.0,
+        "mid_hz": 2700.0,
+        "mid_q": 0.7
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "attack": 3.0,
+        "makeup": 11.0,
+        "ratio": 6.0,
+        "release": 90.0,
+        "threshold": -34.0
+      }
+    }
+  ]
+}

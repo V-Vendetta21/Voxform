@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.tiny",
+  "version": "1.0.0",
+  "name": "Tiny",
+  "description": "Pocket-sized and quick, with lively intonation.",
+  "category": "character",
+  "tags": [
+    "high",
+    "fun"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 0.8,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": 6.0,
+        "intonation": 1.25,
+        "pitch": 8.5
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 1.0,
+        "high_hz": 9000.0,
+        "low_db": -7.0,
+        "low_hz": 320.0,
+        "mid_db": 2.0,
+        "mid_hz": 3200.0
+      }
+    }
+  ]
+}

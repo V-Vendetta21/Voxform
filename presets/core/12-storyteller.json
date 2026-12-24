@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.storyteller",
+  "version": "1.0.0",
+  "name": "Storyteller",
+  "description": "Every rise and fall exaggerated, warm and close, for reading aloud.",
+  "category": "character",
+  "tags": [
+    "expressive",
+    "warm"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 6.8,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": -1.2,
+        "intonation": 1.6,
+        "pitch": -1.4
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -1.5,
+        "high_hz": 6500.0,
+        "low_db": 3.5,
+        "low_hz": 170.0,
+        "mid_db": 1.5,
+        "mid_hz": 2600.0
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "attack": 14.0,
+        "makeup": 4.0,
+        "ratio": 2.4,
+        "release": 220.0,
+        "threshold": -28.0
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 4200.0,
+        "decay": 0.35,
+        "early": 0.7,
+        "mix": 0.1,
+        "predelay": 4.0,
+        "size": 0.12
+      }
+    }
+  ]
+}

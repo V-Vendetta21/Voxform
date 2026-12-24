@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.hollow",
+  "version": "1.0.0",
+  "name": "Hollow",
+  "description": "Speech through a long wooden pipe; the body rings after every word.",
+  "category": "character",
+  "tags": [
+    "resonant",
+    "odd"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 4.1,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": -1.5,
+        "intonation": 0.9
+      }
+    },
+    {
+      "stage": "resonator",
+      "params": {
+        "damp": 2600.0,
+        "feedback": 0.86,
+        "hz": 147.0,
+        "mix": 0.62,
+        "ratio": 1.5
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -3.0,
+        "high_hz": 6000.0,
+        "low_db": -3.0,
+        "low_hz": 200.0,
+        "mid_db": -5.0,
+        "mid_hz": 900.0
+      }
+    }
+  ]
+}

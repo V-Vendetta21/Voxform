@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.phantom",
+  "version": "1.0.0",
+  "name": "Phantom",
+  "description": "Three of you, not quite agreeing, fading into short echoes.",
+  "category": "character",
+  "tags": [
+    "layered",
+    "eerie"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 5.5,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "a_level": 0.65,
+        "a_pitch": -5.0,
+        "b_level": 0.45,
+        "b_pitch": 6.0,
+        "layer_formant": 1.5,
+        "pitch": -1.0,
+        "tremor": 0.15,
+        "tremor_rate": 3.0
+      }
+    },
+    {
+      "stage": "breath",
+      "params": {
+        "amount": 0.4,
+        "tilt": 0.1,
+        "whisper": 0.3
+      }
+    },
+    {
+      "stage": "echo",
+      "params": {
+        "feedback": 0.45,
+        "mix": 0.35,
+        "time": 115.0,
+        "tone": 2600.0,
+        "wow": 0.4
+      }
+    },
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 7000.0,
+        "low_cut": 160.0
+      }
+    }
+  ]
+}

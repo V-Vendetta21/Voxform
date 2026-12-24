@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.vocoder",
+  "version": "1.0.0",
+  "name": "Vocoder",
+  "description": "Your words played by a chord of analogue-style oscillators.",
+  "category": "synthetic",
+  "tags": [
+    "synth",
+    "musical"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 4.1,
+  "chain": [
+    {
+      "stage": "compressor",
+      "params": {
+        "makeup": 8.0,
+        "ratio": 4.0,
+        "threshold": -34.0
+      }
+    },
+    {
+      "stage": "vocoder",
+      "params": {
+        "carrier": "saw",
+        "clarity": 0.6,
+        "noise": 0.14,
+        "note": 110.0,
+        "smear": 12.0,
+        "spread": 0.6
+      }
+    },
+    {
+      "stage": "chorus",
+      "params": {
+        "delay": 11.0,
+        "depth": 2.0,
+        "mix": 0.35,
+        "rate": 0.5,
+        "voices": 3.0
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 3.0,
+        "high_hz": 6500.0,
+        "low_db": 2.0,
+        "low_hz": 140.0,
+        "mid_db": 2.0,
+        "mid_hz": 2400.0
+      }
+    }
+  ]
+}

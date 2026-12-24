@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.starship",
+  "version": "1.0.0",
+  "name": "Starship Intercom",
+  "description": "A wall speaker on the crew deck, with steel all around it.",
+  "category": "fiction",
+  "tags": [
+    "sci-fi"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 1.6,
+  "chain": [
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 5600.0,
+        "low_cut": 260.0,
+        "resonance": 0.25
+      }
+    },
+    {
+      "stage": "resonator",
+      "params": {
+        "damp": 9000.0,
+        "feedback": 0.72,
+        "hz": 205.0,
+        "mix": 0.3,
+        "ratio": 2.03
+      }
+    },
+    {
+      "stage": "chorus",
+      "params": {
+        "delay": 1.8,
+        "depth": 1.2,
+        "feedback": 0.5,
+        "mix": 0.3,
+        "rate": 0.12,
+        "voices": 1.0
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 13000.0,
+        "decay": 1.2,
+        "early": 0.9,
+        "low_cut": 350.0,
+        "mix": 0.22,
+        "predelay": 6.0,
+        "size": 0.3
+      }
+    }
+  ]
+}

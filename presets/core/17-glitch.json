@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.glitch",
+  "version": "1.0.0",
+  "name": "Glitch",
+  "description": "Words catch, stutter and occasionally run backwards.",
+  "category": "synthetic",
+  "tags": [
+    "stutter",
+    "chaos"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": -0.1,
+  "chain": [
+    {
+      "stage": "glitch",
+      "params": {
+        "chance": 0.42,
+        "length": 52.0,
+        "rate": 5.0,
+        "reverse": 0.3
+      }
+    },
+    {
+      "stage": "crush",
+      "params": {
+        "bits": 9.0,
+        "mix": 0.4,
+        "rate": 16000.0
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 2.0,
+        "high_hz": 8000.0,
+        "low_db": -2.0,
+        "low_hz": 180.0,
+        "mid_db": 2.0,
+        "mid_hz": 2500.0
+      }
+    }
+  ]
+}

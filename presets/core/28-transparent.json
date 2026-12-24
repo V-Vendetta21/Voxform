@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.transparent",
+  "version": "1.0.0",
+  "name": "Transparent",
+  "description": "Nothing at all. The signal passes through the route unchanged.",
+  "category": "utility",
+  "tags": [
+    "bypass"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 0.0,
+  "chain": []
+}

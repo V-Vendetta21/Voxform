@@ -1,0 +1,18 @@
+[package]
+name = "voxform-dsp"
+description = "Voxform's deterministic, allocation-free voice processing graph"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["denoise"]
+# RNNoise-derived suppression (pure Rust port). Off in the web demo to keep it small.
+denoise = ["dep:nnnoiseless"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+nnnoiseless = { version = "0.5.2", default-features = false, optional = true }

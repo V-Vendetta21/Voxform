@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.frost",
+  "version": "1.0.0",
+  "name": "Frost",
+  "description": "Glass harmonics ring on every consonant; cold, thin and precise.",
+  "category": "cinematic",
+  "tags": [
+    "ice",
+    "bright"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 3.0,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": 2.2,
+        "intonation": 0.7,
+        "pitch": 1.6
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 5.0,
+        "high_hz": 9000.0,
+        "low_db": -8.0,
+        "low_hz": 350.0,
+        "mid_db": 4.0,
+        "mid_hz": 5200.0
+      }
+    },
+    {
+      "stage": "resonator",
+      "params": {
+        "damp": 15000.0,
+        "feedback": 0.93,
+        "hz": 1180.0,
+        "mix": 0.3,
+        "ratio": 1.335
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 16000.0,
+        "decay": 2.4,
+        "early": 0.1,
+        "low_cut": 700.0,
+        "mix": 0.22,
+        "motion": 0.5,
+        "size": 0.4
+      }
+    }
+  ]
+}

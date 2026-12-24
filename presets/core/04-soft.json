@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.soft",
+  "version": "1.0.0",
+  "name": "Soft",
+  "description": "Rounded edges, gentle air and calm dynamics for late evenings.",
+  "category": "natural",
+  "tags": [
+    "calm",
+    "warm"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 9.5,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "intonation": 0.8,
+        "pitch": -0.6
+      }
+    },
+    {
+      "stage": "breath",
+      "params": {
+        "amount": 0.3,
+        "tilt": -0.3
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -5.0,
+        "high_hz": 5200.0,
+        "low_db": 2.0,
+        "low_hz": 180.0,
+        "mid_db": -4.0,
+        "mid_hz": 2900.0,
+        "mid_q": 0.7
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "attack": 18.0,
+        "makeup": 7.0,
+        "ratio": 3.2,
+        "release": 260.0,
+        "threshold": -34.0
+      }
+    }
+  ]
+}

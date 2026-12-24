@@ -1,0 +1,9 @@
+target/
+node_modules/
+dist/
+*.log
+.vercel/
+.DS_Store
+apps/desktop/src-tauri/gen/schemas/
+/tests/output/
+*.tsbuildinfo

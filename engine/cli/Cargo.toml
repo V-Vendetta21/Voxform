@@ -1,0 +1,25 @@
+[package]
+name = "voxform-cli"
+description = "Command-line companion for Voxform: lint, render, measure, run headless"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "voxform"
+path = "src/main.rs"
+
+[features]
+default = ["live"]
+# Live commands need the audio backends; offline tools build without them.
+live = ["dep:voxform-audio", "dep:voxform-platform"]
+
+[dependencies]
+voxform-dsp.workspace = true
+voxform-audio = { workspace = true, optional = true }
+voxform-platform = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+hound = "3.5.1"

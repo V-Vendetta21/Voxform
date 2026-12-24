@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.grand-hall",
+  "version": "1.0.0",
+  "name": "Grand Hall",
+  "description": "Balcony seats and a long, even decay.",
+  "category": "rooms",
+  "tags": [
+    "large"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 0.1,
+  "chain": [
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 6200.0,
+        "decay": 3.2,
+        "early": 0.35,
+        "low_cut": 160.0,
+        "mix": 0.34,
+        "predelay": 28.0,
+        "size": 0.82
+      }
+    }
+  ]
+}

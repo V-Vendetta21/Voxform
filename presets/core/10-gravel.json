@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.gravel",
+  "version": "1.0.0",
+  "name": "Gravel",
+  "description": "Rough vocal cords: every second cycle stumbles, with grit on top.",
+  "category": "character",
+  "tags": [
+    "rough",
+    "low"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 9.0,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": -1.5,
+        "fry": 0.7,
+        "jitter": 0.35,
+        "pitch": -2.5,
+        "shimmer": 0.35
+      }
+    },
+    {
+      "stage": "drive",
+      "params": {
+        "drive": 18.0,
+        "mix": 0.5,
+        "shape": "tube",
+        "tone": 6500.0
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -1.0,
+        "high_hz": 7000.0,
+        "low_db": 2.0,
+        "low_hz": 140.0,
+        "mid_db": 3.0,
+        "mid_hz": 1700.0
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "makeup": 3.0,
+        "ratio": 3.0,
+        "threshold": -26.0
+      }
+    }
+  ]
+}

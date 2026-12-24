@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.circuit",
+  "version": "1.0.0",
+  "name": "Circuit",
+  "description": "Eight-bit logic: hard steps, buzzing sidebands, no warmth at all.",
+  "category": "synthetic",
+  "tags": [
+    "8-bit",
+    "harsh"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 5.0,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": 1.0,
+        "monotone": 0.6,
+        "note": 98.0
+      }
+    },
+    {
+      "stage": "ring",
+      "params": {
+        "hz": 98.0,
+        "mix": 0.45,
+        "mode": "ring"
+      }
+    },
+    {
+      "stage": "crush",
+      "params": {
+        "bits": 5.5,
+        "mix": 0.7,
+        "rate": 9000.0
+      }
+    },
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 5200.0,
+        "low_cut": 180.0
+      }
+    }
+  ]
+}

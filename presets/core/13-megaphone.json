@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.megaphone",
+  "version": "1.0.0",
+  "name": "Megaphone",
+  "description": "Squeezed through a plastic horn at the far side of a car park.",
+  "category": "character",
+  "tags": [
+    "loud",
+    "lo-fi"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 3.3,
+  "chain": [
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 4200.0,
+        "low_cut": 480.0,
+        "resonance": 0.55
+      }
+    },
+    {
+      "stage": "drive",
+      "params": {
+        "drive": 24.0,
+        "mix": 0.9,
+        "shape": "hard",
+        "tone": 5000.0
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "attack": 2.0,
+        "makeup": 10.0,
+        "ratio": 8.0,
+        "release": 80.0,
+        "threshold": -30.0
+      }
+    },
+    {
+      "stage": "echo",
+      "params": {
+        "feedback": 0.12,
+        "mix": 0.22,
+        "time": 82.0,
+        "tone": 2400.0
+      }
+    }
+  ]
+}

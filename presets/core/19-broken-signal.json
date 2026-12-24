@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.broken-signal",
+  "version": "1.0.0",
+  "name": "Broken Signal",
+  "description": "A transmission that keeps dropping out, but never quite dies.",
+  "category": "synthetic",
+  "tags": [
+    "radio",
+    "unstable"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 4.2,
+  "chain": [
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 3300.0,
+        "low_cut": 380.0,
+        "resonance": 0.6
+      }
+    },
+    {
+      "stage": "drive",
+      "params": {
+        "drive": 22.0,
+        "mix": 0.55,
+        "shape": "fold",
+        "tone": 4200.0
+      }
+    },
+    {
+      "stage": "tremolo",
+      "params": {
+        "depth": 0.8,
+        "rate": 12.0,
+        "shape": "random"
+      }
+    },
+    {
+      "stage": "ring",
+      "params": {
+        "hz": 22.0,
+        "mix": 0.35,
+        "mode": "shift",
+        "wobble": 0.9,
+        "wobble_rate": 0.25
+      }
+    },
+    {
+      "stage": "glitch",
+      "params": {
+        "chance": 0.35,
+        "length": 32.0,
+        "rate": 2.5,
+        "reverse": 0.1
+      }
+    }
+  ]
+}

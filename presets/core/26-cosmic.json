@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.cosmic",
+  "version": "1.0.0",
+  "name": "Cosmic",
+  "description": "Speech stretched into starlight: smeared bands, drifting pitch, slow echoes.",
+  "category": "cinematic",
+  "tags": [
+    "space",
+    "wide"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 2.4,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "a_level": 0.22,
+        "a_pitch": 12.0,
+        "b_level": 0.25,
+        "b_pitch": -12.0,
+        "pitch": 3.0
+      }
+    },
+    {
+      "stage": "vocoder",
+      "params": {
+        "carrier": "saw",
+        "clarity": 0.4,
+        "mix": 0.4,
+        "noise": 0.2,
+        "note": 165.0,
+        "smear": 70.0,
+        "spread": 1.0
+      }
+    },
+    {
+      "stage": "chorus",
+      "params": {
+        "delay": 14.0,
+        "depth": 4.0,
+        "mix": 0.35,
+        "rate": 0.25,
+        "voices": 3.0
+      }
+    },
+    {
+      "stage": "echo",
+      "params": {
+        "feedback": 0.4,
+        "mix": 0.17,
+        "time": 340.0,
+        "tone": 4200.0,
+        "wow": 0.6
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 9000.0,
+        "decay": 6.0,
+        "early": 0.05,
+        "low_cut": 400.0,
+        "mix": 0.17,
+        "motion": 1.0,
+        "predelay": 45.0,
+        "size": 0.95
+      }
+    }
+  ]
+}

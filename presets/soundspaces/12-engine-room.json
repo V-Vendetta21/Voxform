@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.engine-room",
+  "version": "1.0.0",
+  "name": "Engine Room",
+  "description": "Sheet metal, a turning shaft and a drone tuned to 62 Hz.",
+  "category": "fiction",
+  "tags": [
+    "industrial"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 2.4,
+  "chain": [
+    {
+      "stage": "resonator",
+      "params": {
+        "damp": 3500.0,
+        "feedback": 0.9,
+        "hz": 62.0,
+        "mix": 0.45,
+        "ratio": 2.51
+      }
+    },
+    {
+      "stage": "tremolo",
+      "params": {
+        "depth": 0.4,
+        "rate": 11.0,
+        "shape": "sine"
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 4200.0,
+        "decay": 1.9,
+        "early": 1.0,
+        "low_cut": 50.0,
+        "mix": 0.28,
+        "size": 0.5
+      }
+    }
+  ]
+}

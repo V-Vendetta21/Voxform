@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.ember",
+  "version": "1.0.0",
+  "name": "Ember",
+  "description": "Low smoulder with folded overtones and a fine, irregular crackle.",
+  "category": "cinematic",
+  "tags": [
+    "fire",
+    "rough"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 3.1,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": -2.0,
+        "jitter": 0.2,
+        "pitch": -4.5
+      }
+    },
+    {
+      "stage": "drive",
+      "params": {
+        "drive": 20.0,
+        "mix": 0.55,
+        "shape": "fold",
+        "tone": 3800.0
+      }
+    },
+    {
+      "stage": "tremolo",
+      "params": {
+        "depth": 0.55,
+        "rate": 38.0,
+        "shape": "random"
+      }
+    },
+    {
+      "stage": "breath",
+      "params": {
+        "amount": 0.35,
+        "tilt": -0.6
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -3.0,
+        "high_hz": 5000.0,
+        "low_db": 4.5,
+        "low_hz": 160.0,
+        "mid_db": 2.0,
+        "mid_hz": 700.0
+      }
+    }
+  ]
+}

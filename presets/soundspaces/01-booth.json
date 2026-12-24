@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.booth",
+  "version": "1.0.0",
+  "name": "Booth",
+  "description": "A small treated room. Close, dry and slightly boxy.",
+  "category": "rooms",
+  "tags": [
+    "small"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": -1.8,
+  "chain": [
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -2.5,
+        "high_hz": 7000.0,
+        "low_db": 2.0,
+        "low_hz": 180.0,
+        "mid_db": 2.5,
+        "mid_hz": 420.0,
+        "mid_q": 1.4
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 3200.0,
+        "decay": 0.18,
+        "early": 0.9,
+        "mix": 0.24,
+        "predelay": 1.0,
+        "size": 0.05
+      }
+    }
+  ]
+}

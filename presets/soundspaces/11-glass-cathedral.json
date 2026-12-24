@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.glass-cathedral",
+  "version": "1.0.0",
+  "name": "Glass Cathedral",
+  "description": "Nothing here absorbs sound. Highs hang in the air for eight seconds.",
+  "category": "fiction",
+  "tags": [
+    "huge",
+    "bright"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": -0.1,
+  "chain": [
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 17000.0,
+        "decay": 8.0,
+        "early": 0.05,
+        "low_cut": 600.0,
+        "mix": 0.4,
+        "motion": 0.8,
+        "predelay": 45.0,
+        "size": 0.95
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 3.0,
+        "high_hz": 8000.0,
+        "low_db": -2.0,
+        "low_hz": 300.0
+      }
+    }
+  ]
+}

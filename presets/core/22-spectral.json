@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.spectral",
+  "version": "1.0.0",
+  "name": "Spectral",
+  "description": "No voice left, only breath shaped like words, in a very long tail.",
+  "category": "cinematic",
+  "tags": [
+    "whisper",
+    "ghost"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 6.7,
+  "chain": [
+    {
+      "stage": "compressor",
+      "params": {
+        "makeup": 6.0,
+        "ratio": 3.0,
+        "threshold": -34.0
+      }
+    },
+    {
+      "stage": "vocoder",
+      "params": {
+        "carrier": "noise",
+        "clarity": 0.6,
+        "noise": 1.0,
+        "smear": 14.0
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 1.0,
+        "high_hz": 9000.0,
+        "low_db": -4.0,
+        "low_hz": 400.0,
+        "mid_db": 3.0,
+        "mid_hz": 2200.0
+      }
+    },
+    {
+      "stage": "ring",
+      "params": {
+        "hz": 4.0,
+        "mix": 0.25,
+        "mode": "shift"
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 7000.0,
+        "decay": 4.5,
+        "early": 0.05,
+        "low_cut": 500.0,
+        "mix": 0.2,
+        "motion": 0.7,
+        "predelay": 45.0,
+        "size": 0.8
+      }
+    }
+  ]
+}

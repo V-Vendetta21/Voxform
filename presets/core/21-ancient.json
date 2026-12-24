@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.ancient",
+  "version": "1.0.0",
+  "name": "Ancient",
+  "description": "Dry, wavering and very old, with stone walls close by.",
+  "category": "cinematic",
+  "tags": [
+    "elder",
+    "slow"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 1.4,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": -1.8,
+        "fry": 0.25,
+        "intonation": 0.75,
+        "jitter": 0.45,
+        "pitch": -2.8,
+        "shimmer": 0.4,
+        "tremor": 0.6,
+        "tremor_rate": 4.4
+      }
+    },
+    {
+      "stage": "breath",
+      "params": {
+        "amount": 0.45,
+        "tilt": -0.1
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -4.0,
+        "high_hz": 5500.0,
+        "low_db": -1.5,
+        "low_hz": 170.0,
+        "mid_db": 3.0,
+        "mid_hz": 1100.0
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 2600.0,
+        "decay": 1.1,
+        "early": 0.8,
+        "mix": 0.17,
+        "predelay": 8.0,
+        "size": 0.35
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.radio",
+  "version": "1.0.0",
+  "name": "Radio Channel",
+  "description": "Narrow, pushed and slightly torn at the edges, like a handheld transceiver.",
+  "category": "devices",
+  "tags": [
+    "comms"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 10.5,
+  "chain": [
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 3100.0,
+        "low_cut": 420.0,
+        "resonance": 0.4
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "attack": 1.5,
+        "makeup": 10.0,
+        "ratio": 9.0,
+        "release": 70.0,
+        "threshold": -32.0
+      }
+    },
+    {
+      "stage": "drive",
+      "params": {
+        "drive": 20.0,
+        "mix": 0.7,
+        "shape": "hard",
+        "tone": 3600.0
+      }
+    },
+    {
+      "stage": "crush",
+      "params": {
+        "bits": 9.0,
+        "mix": 0.5,
+        "rate": 11000.0
+      }
+    }
+  ]
+}

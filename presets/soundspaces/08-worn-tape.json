@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.worn-tape",
+  "version": "1.0.0",
+  "name": "Worn Tape",
+  "description": "A cassette that has been left in the sun: soft highs, uneven speed.",
+  "category": "devices",
+  "tags": [
+    "lo-fi",
+    "warm"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": -0.4,
+  "chain": [
+    {
+      "stage": "chorus",
+      "params": {
+        "delay": 5.0,
+        "depth": 2.6,
+        "mix": 1.0,
+        "rate": 0.7,
+        "voices": 1.0
+      }
+    },
+    {
+      "stage": "drive",
+      "params": {
+        "drive": 14.0,
+        "mix": 0.7,
+        "shape": "tube",
+        "tone": 5200.0
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": -7.0,
+        "high_hz": 4500.0,
+        "low_db": 3.0,
+        "low_hz": 140.0,
+        "mid_db": 1.5,
+        "mid_hz": 900.0
+      }
+    }
+  ]
+}

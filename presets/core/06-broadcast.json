@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.broadcast",
+  "version": "1.0.0",
+  "name": "Broadcast",
+  "description": "Studio weight and steady loudness, as if a producer were riding the fader.",
+  "category": "natural",
+  "tags": [
+    "utility",
+    "streaming"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 8.6,
+  "chain": [
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 3.5,
+        "high_hz": 7500.0,
+        "low_db": 5.0,
+        "low_hz": 120.0,
+        "mid_db": -4.5,
+        "mid_hz": 380.0,
+        "mid_q": 1.1
+      }
+    },
+    {
+      "stage": "drive",
+      "params": {
+        "drive": 9.0,
+        "mix": 0.3,
+        "shape": "tube",
+        "tone": 12000.0
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "attack": 4.0,
+        "makeup": 10.0,
+        "ratio": 5.0,
+        "release": 110.0,
+        "threshold": -32.0
+      }
+    }
+  ]
+}

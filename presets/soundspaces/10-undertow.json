@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.undertow",
+  "version": "1.0.0",
+  "name": "Undertow",
+  "description": "Everything is below the surface, bending with the current.",
+  "category": "fiction",
+  "tags": [
+    "muffled",
+    "moving"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": -0.6,
+  "chain": [
+    {
+      "stage": "chorus",
+      "params": {
+        "delay": 8.0,
+        "depth": 7.0,
+        "mix": 1.0,
+        "rate": 0.9,
+        "voices": 1.0
+      }
+    },
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 620.0,
+        "low_cut": 60.0,
+        "resonance": 0.6
+      }
+    },
+    {
+      "stage": "reverb",
+      "params": {
+        "damp": 900.0,
+        "decay": 2.6,
+        "early": 0.1,
+        "low_cut": 40.0,
+        "mix": 0.36,
+        "motion": 1.0,
+        "size": 0.6
+      }
+    }
+  ]
+}

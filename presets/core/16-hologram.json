@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.hologram",
+  "version": "1.0.0",
+  "name": "Hologram",
+  "description": "A projection with a loose cable: shimmering, shifted, faintly flickering.",
+  "category": "synthetic",
+  "tags": [
+    "shimmer",
+    "sci-fi"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 8.6,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": 1.5,
+        "pitch": 1.0
+      }
+    },
+    {
+      "stage": "ring",
+      "params": {
+        "hz": 38.0,
+        "mix": 0.5,
+        "mode": "shift",
+        "wobble": 0.35,
+        "wobble_rate": 0.4
+      }
+    },
+    {
+      "stage": "chorus",
+      "params": {
+        "delay": 7.0,
+        "depth": 2.6,
+        "mix": 0.5,
+        "rate": 2.4,
+        "voices": 4.0
+      }
+    },
+    {
+      "stage": "tremolo",
+      "params": {
+        "depth": 0.35,
+        "rate": 31.0,
+        "shape": "sine"
+      }
+    },
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 11000.0,
+        "low_cut": 280.0
+      }
+    }
+  ]
+}

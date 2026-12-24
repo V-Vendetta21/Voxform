@@ -1,0 +1,37 @@
+[workspace]
+resolver = "2"
+members = ["engine/dsp", "engine/platform", "engine/audio", "engine/cli", "engine/wasm"]
+default-members = ["engine/dsp", "engine/platform", "engine/audio", "engine/cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/V-Vendetta21/Voxform"
+
+[workspace.dependencies]
+voxform-dsp = { path = "engine/dsp" }
+voxform-platform = { path = "engine/platform" }
+voxform-audio = { path = "engine/audio" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+
+# Tests run DSP over seconds of audio; unoptimised float loops make that slow.
+[profile.dev.package.voxform-dsp]
+opt-level = 3
+[profile.test.package.voxform-dsp]
+opt-level = 3
+
+[profile.wasm]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"

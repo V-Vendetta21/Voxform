@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.deep",
+  "version": "1.0.0",
+  "name": "Deep",
+  "description": "A larger chest and a lower register without the slowed-tape effect.",
+  "category": "natural",
+  "tags": [
+    "low",
+    "warm"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 8.0,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": -2.4,
+        "intonation": 0.95,
+        "pitch": -3.2
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 1.5,
+        "high_hz": 7000.0,
+        "low_db": 3.0,
+        "low_hz": 150.0,
+        "mid_db": -1.5,
+        "mid_hz": 450.0
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "makeup": 3.0,
+        "ratio": 2.5,
+        "threshold": -26.0
+      }
+    }
+  ]
+}

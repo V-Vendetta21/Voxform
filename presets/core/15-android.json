@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "voice",
+  "id": "core.android",
+  "version": "1.0.0",
+  "name": "Android",
+  "description": "One steady note and a thin metal shell. Polite, patient, not human.",
+  "category": "synthetic",
+  "tags": [
+    "robot",
+    "monotone"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 3.2,
+  "chain": [
+    {
+      "stage": "voice",
+      "params": {
+        "formant": 0.8,
+        "monotone": 0.96,
+        "note": 128.0
+      }
+    },
+    {
+      "stage": "resonator",
+      "params": {
+        "damp": 9000.0,
+        "feedback": 0.62,
+        "hz": 420.0,
+        "mix": 0.3,
+        "ratio": 1.26
+      }
+    },
+    {
+      "stage": "chorus",
+      "params": {
+        "delay": 2.5,
+        "depth": 0.8,
+        "feedback": 0.45,
+        "mix": 0.35,
+        "rate": 0.15,
+        "voices": 1.0
+      }
+    },
+    {
+      "stage": "eq",
+      "params": {
+        "high_db": 2.0,
+        "high_hz": 8000.0,
+        "low_db": -3.0,
+        "low_hz": 160.0,
+        "mid_db": 2.5,
+        "mid_hz": 2200.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "kind": "soundspace",
+  "id": "space.telephone",
+  "version": "1.0.0",
+  "name": "Telephone",
+  "description": "An old landline: 300 to 3400 Hz at eight thousand samples a second.",
+  "category": "devices",
+  "tags": [
+    "lo-fi"
+  ],
+  "engine": 1,
+  "author": "Voxform",
+  "license": "CC0-1.0",
+  "gain_db": 7.3,
+  "chain": [
+    {
+      "stage": "filter",
+      "params": {
+        "high_cut": 3400.0,
+        "low_cut": 300.0,
+        "resonance": 0.12
+      }
+    },
+    {
+      "stage": "crush",
+      "params": {
+        "bits": 8.0,
+        "mix": 1.0,
+        "rate": 8000.0
+      }
+    },
+    {
+      "stage": "compressor",
+      "params": {
+        "makeup": 4.0,
+        "ratio": 3.0,
+        "threshold": -26.0
+      }
+    }
+  ]
+}
