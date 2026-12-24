@@ -10,6 +10,8 @@
 mod core;
 mod engine;
 mod io;
+#[cfg(target_os = "linux")]
+mod pulse;
 pub mod resample;
 pub mod sounds;
 

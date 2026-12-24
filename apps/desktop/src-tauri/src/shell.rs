@@ -162,6 +162,8 @@ fn main_window(h: &AppHandle, visible: bool) -> tauri::Result<WebviewWindow> {
         .title("Voxform")
         .inner_size(1060.0, 720.0)
         .min_inner_size(780.0, 560.0)
+        // Small laptop screens: the taskbar must not cover the lower edge.
+        .prevent_overflow()
         .background_color(tauri::window::Color(12, 13, 16, 255))
         .visible(visible)
         .build()

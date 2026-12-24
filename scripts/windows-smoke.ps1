@@ -24,6 +24,13 @@ if ($app.HasExited) { throw "The app ended by itself with $($app.ExitCode)." }
 if ($app.MainWindowTitle -ne 'Voxform') { throw 'The main window did not open.' }
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type 'using System; using System.Runtime.InteropServices; public struct Edges { public int L, T, R, B; }
+public static class Win { [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out Edges e); }'
+$e = New-Object Edges
+if (-not [Win]::GetWindowRect($app.MainWindowHandle, [ref]$e)) { throw 'The size of the window is unknown.' }
+$area = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+"Window: $($e.R - $e.L) x $($e.B - $e.T) at $($e.L), $($e.T); usable screen: $($area.Width) x $($area.Height)"
+if (($e.R - $e.L) -gt $area.Width + 16 -or ($e.B - $e.T) -gt $area.Height + 16) { throw 'The window is larger than the usable screen.' }
 $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
 [System.Drawing.Graphics]::FromImage($img).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)

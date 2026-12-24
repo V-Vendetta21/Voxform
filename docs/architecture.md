@@ -56,7 +56,8 @@ and reverbs fade out rather than being cut. Parameters are smoothed per sample o
 - A stage that produces non-finite or runaway values is caught. The output fades to your dry voice and the
   interface says so.
 - A device that disappears is reopened as soon as it returns. Voxform does not silently move your voice to
-  another device.
+  another device. PulseAudio and PipeWire would do that by themselves, so on Linux
+  [`pulse.rs`](../engine/audio/src/pulse.rs) opens streams that are not allowed to move.
 - Microphone and output run on different clocks. A resampler follows the drift, so buffers do not run
   empty or full over hours.
 - The limiter keeps every output below −1 dBFS, whatever the chain does.

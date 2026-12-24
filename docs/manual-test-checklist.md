@@ -38,7 +38,9 @@ Use headphones and at least one low and one high speaker.
 
 ## Devices
 
-- [ ] USB microphone: unplug while live, plug in again. Audio returns by itself.
+- [ ] USB microphone: unplug while live, with a second microphone present. The second one is never heard.
+      Plug in again. Audio returns by itself.
+- [ ] Headphones: unplug while monitoring. The voice does not come out of the loudspeakers.
 - [ ] Bluetooth headset connects and disconnects while live.
 - [ ] Change the sample rate of a device in Windows sound settings while live.
 - [ ] Sleep and wake the computer while live.

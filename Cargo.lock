@@ -4744,6 +4744,8 @@ name = "voxform-audio"
 version = "0.1.0"
 dependencies = [
  "cpal",
+ "futures",
+ "pulseaudio",
  "rtrb",
  "serde",
  "serde_json",

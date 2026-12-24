@@ -24,6 +24,10 @@ This is a volunteer project without a guaranteed response time. Fixes go into th
 - **Shortcuts, not keylogging.** Only the combinations you see in settings are registered with the
   system. No other key press reaches Voxform.
 
+The [website](https://getvoxform.vercel.app) sets no cookies and has no analytics. Its demo processes sound in
+the browser. Vercel hosts the page, and the page asks GitHub for the newest release, so both see a visit
+the way every web server does.
+
 A way to break one of these promises is a security problem, even without a classic exploit.
 
 ## Known limits

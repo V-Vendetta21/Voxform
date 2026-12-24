@@ -43,7 +43,7 @@ the Timeline, and your game, call or stream hears it. No account, no cloud, no r
 - On Windows, **you have to install a virtual cable yourself**. Voxform contains no driver and does not pretend
   to.
 - Installers are **not signed**. Windows will warn you.
-- Live processing adds a delay. Measured from microphone to route on a virtual sound card under Linux: 33 ms with
+- Live processing adds a delay. Measured from microphone to route on a virtual sound card under Linux: 32 ms with
   the default setting, 19 ms with the lowest. Your hardware will differ; the app shows its own estimate.
 - Extreme voices cost clarity. Glitch, Broken Signal and Spectral are hard to understand on purpose.
 - The overlay cannot appear above games in exclusive fullscreen.

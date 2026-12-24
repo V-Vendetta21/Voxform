@@ -1,5 +1,7 @@
 //! Device discovery and stream construction on top of cpal.
 
+#[cfg(target_os = "linux")]
+use crate::pulse;
 use crate::{
     core::{Core, MonitorTap, Shared},
     engine::{Channel, DeviceRef, Reason},
@@ -48,7 +50,7 @@ pub(crate) enum Dir {
 
 pub(crate) struct Opened {
     /// Dropping the stream closes the device.
-    pub _stream: cpal::Stream,
+    pub _stream: Box<dyn std::any::Any>,
     pub id: String,
     pub name: String,
     pub rate: u32,
@@ -187,6 +189,15 @@ impl Host {
         ring: &mut dyn FnMut(u32) -> Producer<f32>,
         on_error: &dyn Fn() -> OnError,
     ) -> Result<Opened, Failure> {
+        #[cfg(target_os = "linux")]
+        if self.0.id() == cpal::HostId::PulseAudio {
+            let source = pulse::Device::find(&dev.id, true)?;
+            let rate = source.rate();
+            shared.mic.reset();
+            let mut feed = MicFeed { tx: ring(rate), sh: shared.clone(), ch: source.channels(), pick: channel };
+            let stream = source.record(ms, move |data, lag| feed.write(data, lag), on_error())?;
+            return Ok(Opened { _stream: Box::new(stream), id: dev.id.clone(), name: dev.name.clone(), rate });
+        }
         let d = self.device(Dir::In, &dev.id).ok_or((Reason::NotFound, String::new()))?;
         let cfg = d.default_input_config().map_err(failure)?;
         let rate = cfg.sample_rate();
@@ -203,7 +214,7 @@ impl Host {
             }
             go!(F32 => f32, I16 => i16, I24 => cpal::I24, I32 => i32, U8 => u8, U16 => u16, I8 => i8, F64 => f64)
         })?;
-        Ok(Opened { _stream: stream, id: dev.id.clone(), name: dev.name.clone(), rate })
+        Ok(Opened { _stream: Box::new(stream), id: dev.id.clone(), name: dev.name.clone(), rate })
     }
 
     /// Opens an output and hands it a renderer built for the device's rate.
@@ -215,10 +226,15 @@ impl Host {
         make: &mut dyn FnMut(u32) -> Source,
         on_error: &dyn Fn() -> OnError,
     ) -> Result<Opened, Failure> {
-        // PulseAudio only: cpal gives every stream of a connection the same sync id, and the server
-        // refuses such a group across two sinks. A connection per output avoids that.
-        let own = cfg!(target_os = "linux").then(Host::open);
-        let d = own.as_ref().unwrap_or(self).device(Dir::Out, &dev.id).ok_or((Reason::NotFound, String::new()))?;
+        #[cfg(target_os = "linux")]
+        if self.0.id() == cpal::HostId::PulseAudio {
+            let sink = pulse::Device::find(&dev.id, false)?;
+            let (rate, ch) = (sink.rate(), sink.channels());
+            let mut out = OutFeed { src: make(rate), sh: shared.clone(), ch, rate, dead: false };
+            let stream = sink.play(ms, move |data, lead| out.fill(data, lead), on_error())?;
+            return Ok(Opened { _stream: Box::new(stream), id: dev.id.clone(), name: dev.name.clone(), rate });
+        }
+        let d = self.device(Dir::Out, &dev.id).ok_or((Reason::NotFound, String::new()))?;
         let cfg = d.default_output_config().map_err(failure)?;
         let rate = cfg.sample_rate();
         let stream = Self::with_buffer(&cfg, ms, |c| {
@@ -233,7 +249,7 @@ impl Host {
             }
             go!(F32 => f32, I16 => i16, I24 => cpal::I24, I32 => i32, U8 => u8, U16 => u16, I8 => i8, F64 => f64)
         })?;
-        Ok(Opened { _stream: stream, id: dev.id.clone(), name: dev.name.clone(), rate })
+        Ok(Opened { _stream: Box::new(stream), id: dev.id.clone(), name: dev.name.clone(), rate })
     }
 }
 
@@ -249,22 +265,25 @@ pub(crate) fn resolve<'a>(list: &'a [DeviceInfo], want: &Option<DeviceRef>) -> O
     }
 }
 
-fn input_callback<T>(
-    mut tx: Producer<f32>,
+/// Turns blocks of a microphone into mono samples for the core.
+struct MicFeed {
+    tx: Producer<f32>,
     sh: Arc<Shared>,
     ch: usize,
     pick: Channel,
-) -> impl FnMut(&[T], &cpal::InputCallbackInfo) + Send + 'static
-where
-    T: SizedSample,
-    f32: FromSample<T>,
-{
-    move |data, info| {
-        let ch = ch.max(1);
+}
+
+impl MicFeed {
+    fn write<T>(&mut self, data: &[T], lag: f32)
+    where
+        T: SizedSample,
+        f32: FromSample<T>,
+    {
+        let ch = self.ch.max(1);
         let mut peak = 0.0f32;
         for f in data.chunks_exact(ch) {
             let at = |i: usize| f32::from_sample_(f[i.min(ch - 1)]);
-            let x = match pick {
+            let x = match self.pick {
                 Channel::Left => at(0),
                 Channel::Right => at(1),
                 Channel::Mix if ch == 1 => at(0),
@@ -273,13 +292,28 @@ where
             };
             peak = peak.max(x.abs());
             // Nobody reading means no output is open; dropping is right then.
-            let _ = tx.push(x);
+            let _ = self.tx.push(x);
         }
-        sh.mic_peak.raise(peak);
+        self.sh.mic_peak.raise(peak);
+        self.sh.capture_ms.set(lag.min(500.0));
+        self.sh.mic.wrote(self.sh.epoch, data.len() / ch);
+    }
+}
+
+fn input_callback<T>(
+    tx: Producer<f32>,
+    sh: Arc<Shared>,
+    ch: usize,
+    pick: Channel,
+) -> impl FnMut(&[T], &cpal::InputCallbackInfo) + Send + 'static
+where
+    T: SizedSample,
+    f32: FromSample<T>,
+{
+    let mut feed = MicFeed { tx, sh, ch, pick };
+    move |data, info| {
         let t = info.timestamp();
-        let lag = t.callback.saturating_duration_since(t.capture).as_secs_f32() * 1000.0;
-        sh.capture_ms.set(lag.min(500.0));
-        sh.mic.wrote(sh.epoch, data.len() / ch);
+        feed.write(data, t.callback.saturating_duration_since(t.capture).as_secs_f32() * 1000.0);
     }
 }
 
@@ -288,22 +322,25 @@ pub(crate) enum Source {
     Tap(Box<MonitorTap>),
 }
 
-fn output_callback<T>(
-    mut src: Source,
+/// Fills blocks of an output from the core or the monitor buffer.
+struct OutFeed {
+    src: Source,
     sh: Arc<Shared>,
     ch: usize,
     rate: u32,
-) -> impl FnMut(&mut [T], &cpal::OutputCallbackInfo) + Send + 'static
-where
-    T: SizedSample + FromSample<f32>,
-{
-    let mut dead = false;
-    move |data, info| {
+    dead: bool,
+}
+
+impl OutFeed {
+    fn fill<T>(&mut self, data: &mut [T], lead: f32)
+    where
+        T: SizedSample + FromSample<f32>,
+    {
         flush_denormals();
         let started = Instant::now();
-        let ch = ch.max(1);
+        let ch = self.ch.max(1);
         let frames = data.len() / ch;
-        let ok = !dead
+        let ok = !self.dead
             && catch_unwind(AssertUnwindSafe(|| {
                 let put = |f: &mut [T], x: f32| {
                     // Mono to the front pair; surround channels stay silent.
@@ -311,11 +348,11 @@ where
                         *s = T::from_sample_(if i < 2 { x } else { 0.0 });
                     }
                 };
-                match &mut src {
+                match &mut self.src {
                     Source::Core(c) => {
                         c.begin(frames);
                         data.chunks_exact_mut(ch).for_each(|f| put(f, c.sample()));
-                        c.end(started.elapsed().as_secs_f32() * rate as f32 / frames.max(1) as f32);
+                        c.end(started.elapsed().as_secs_f32() * self.rate as f32 / frames.max(1) as f32);
                     }
                     Source::Tap(t) => {
                         t.begin(frames);
@@ -325,20 +362,34 @@ where
             }))
             .is_ok();
         if !ok {
-            dead = true;
+            self.dead = true;
             data.iter_mut().for_each(|s| *s = T::EQUILIBRIUM);
         }
-        match &src {
+        match &self.src {
             Source::Core(_) => {
-                if dead {
-                    sh.panicked.store(true, Relaxed);
+                if self.dead {
+                    self.sh.panicked.store(true, Relaxed);
                 }
-                let t = info.timestamp();
-                let lead = t.playback.saturating_duration_since(t.callback).as_secs_f32() * 1000.0;
-                sh.playback_ms.set(lead.min(500.0));
-                sh.out.wrote(sh.epoch, frames);
+                self.sh.playback_ms.set(lead.min(500.0));
+                self.sh.out.wrote(self.sh.epoch, frames);
             }
-            Source::Tap(_) => sh.mon_out.wrote(sh.epoch, frames),
+            Source::Tap(_) => self.sh.mon_out.wrote(self.sh.epoch, frames),
         }
+    }
+}
+
+fn output_callback<T>(
+    src: Source,
+    sh: Arc<Shared>,
+    ch: usize,
+    rate: u32,
+) -> impl FnMut(&mut [T], &cpal::OutputCallbackInfo) + Send + 'static
+where
+    T: SizedSample + FromSample<f32>,
+{
+    let mut out = OutFeed { src, sh, ch, rate, dead: false };
+    move |data, info| {
+        let t = info.timestamp();
+        out.fill(data, t.playback.saturating_duration_since(t.callback).as_secs_f32() * 1000.0);
     }
 }

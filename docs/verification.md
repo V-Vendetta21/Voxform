@@ -26,20 +26,38 @@ separate program records from **Voxform Microphone**, just as a call would. Veri
 - 60 quick voice changes without a gap
 - sounds for everyone, and sounds only for the monitor
 - the route test passes, and detects a muted cable
-- unplugged microphone returns after 1.6 s, lost route after 1.0 s
+- a second program can start listening without disturbing the first
+- an unplugged microphone is not replaced by another one, and unplugged headphones do not move the voice to
+  the loudspeakers, not even for a moment
+- both the microphone and a lost route are live again within half a second after they are back
 - feedback loops are refused, all devices are closed when the voice changer is off
 
 **Delay from microphone to the recording program**, measured with clicks and the Transparent voice:
 
 | Buffering | Measured | Shown in the app |
 | --- | --- | --- |
-| Low | 19 ms | 4 to 5 ms more |
-| Balanced | 33 ms | 4 to 5 ms more |
-| Safe | 60 ms | 4 to 5 ms more |
+| Low | 19 ms | 19 ms |
+| Balanced | 32 ms | 31 to 33 ms |
+| Safe | 60 ms | 60 ms |
 
 Voices that shift pitch add up to 17 ms, plus 1.5 ms for the limiter. Real devices add their own delay.
 
 Ten minutes with Cosmic and Grand Hall, while the machine was also compiling: one interruption, load 11 %.
+
+With twelve busy programs on the four cores, ten recordings of 12 seconds: six without a gap, four with one or
+two gaps, the longest 8 ms. Voxform does not ask for real-time priority on Linux, so a machine without any
+free core can interrupt it.
+
+## Windows
+
+On a Windows Server 2025 build machine, on every push:
+
+- the engine tests pass
+- the installer (4.8 MB, not signed) installs into the profile of the current user
+- the window opens and fits the screen, a second start hands over to the first
+- uninstalling removes the program and keeps settings and presets
+
+This says nothing about sound on Windows, see [below](#not-verified).
 
 ## Processor and memory
 

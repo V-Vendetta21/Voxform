@@ -20,5 +20,10 @@ cpal = { version = "0.18.2", features = ["realtime"] }
 [target.'cfg(not(any(target_os = "windows", target_os = "macos")))'.dependencies]
 cpal = { version = "0.18.2", features = ["pulseaudio", "realtime"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# The same versions that cpal uses.
+pulseaudio = "0.3.2"
+futures = { version = "0.3", default-features = false, features = ["executor"] }
+
 [dev-dependencies]
 serde_json.workspace = true

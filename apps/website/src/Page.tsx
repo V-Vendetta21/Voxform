@@ -28,7 +28,7 @@ const FAQ: [string, ReactNode][] = [
   ['Can I download it now?', <>There is no published download yet. The app works and is tested, but it has not been tried on enough real Windows computers. Until then you can <a href="#download">build it from the source code</a>.</>],
   ['What does it cost?', 'Nothing. There is no paid version, no advertising and no account.'],
   ['Why do I need a virtual cable on Windows?', <>Other applications can only pick a microphone that comes from a driver. Voxform has no driver of its own, because a safe one has to be signed through Microsoft. So it uses a cable you install, such as VB-CABLE, and tests that sound arrives on the other side. <Out href={doc('docs/windows.md')}>More about that</Out></>],
-  ['How long is the delay?', <>From microphone to the other application we measured 33 ms with the default setting and 19 ms with the lowest, on Linux with virtual sound devices. Voices that shift pitch add up to 17 ms. Your sound card adds its own share. The app shows its estimate for your computer. <Out href={doc('docs/verification.md')}>All measurements</Out></>],
+  ['How long is the delay?', <>From microphone to the other application we measured 32 ms with the default setting and 19 ms with the lowest, on Linux with virtual sound devices. Voices that shift pitch add up to 17 ms. Your sound card adds its own share. The app shows its estimate for your computer. <Out href={doc('docs/verification.md')}>All measurements</Out></>],
   ['Will a game ban me for it?', 'Voxform does not touch games. It does not read their memory, inject code or hook their graphics. To a game, it looks like a microphone. Some competitions still forbid voice changers, so check their rules.'],
   ['Can it sound like a certain celebrity?', 'No, and that will not change. Voices are effects made from settings, not copies of people.'],
   ['Does it use artificial intelligence?', 'Voices do not. They are classic signal processing. The optional noise suppression uses a small neural network that runs on your computer.'],
@@ -194,7 +194,7 @@ function Privacy() {
           </li>
           <li>
             <h3>This page, too</h3>
-            <p>No cookies and no analytics. The demo works inside your browser. To see whether a download exists, the page asks GitHub.</p>
+            <p>No cookies and no analytics. The demo works inside your browser. Two companies see that you visit, as with any website: Vercel, which hosts this page, and GitHub, which the page asks whether a download exists.</p>
           </li>
         </ul>
         <p>

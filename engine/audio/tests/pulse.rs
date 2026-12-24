@@ -65,17 +65,35 @@ impl Drop for Tone {
 }
 
 /// Records with a separate program, the way a voice chat would.
+struct Recorder(Child);
+impl Recorder {
+    /// Returns when sound arrives. An idle null device sleeps for up to two seconds, so the program
+    /// being started says nothing.
+    fn start(source: &str) -> Self {
+        let c = Command::new("parec")
+            .args(["-d", source, "--format=float32le", "--rate=48000", "--channels=1", "--latency-msec=20"])
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut r = Self(c);
+        r.take(0.01);
+        r
+    }
+    fn take(&mut self, seconds: f32) -> Vec<f32> {
+        let mut raw = vec![0u8; (seconds * 48_000.0) as usize * 4];
+        self.0.stdout.as_mut().unwrap().read_exact(&mut raw).unwrap();
+        raw.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect()
+    }
+}
+impl Drop for Recorder {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
 fn record(source: &str, seconds: f32) -> Vec<f32> {
-    let mut c = Command::new("parec")
-        .args(["-d", source, "--format=float32le", "--rate=48000", "--channels=1", "--latency-msec=20"])
-        .stdout(Stdio::piped())
-        .spawn()
-        .unwrap();
-    let mut raw = vec![0u8; (seconds * 48_000.0) as usize * 4];
-    c.stdout.take().unwrap().read_exact(&mut raw).unwrap();
-    let _ = c.kill();
-    let _ = c.wait();
-    raw.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect()
+    Recorder::start(source).take(seconds)
 }
 
 /// Average over 50 ms windows: clock correction shifts phase slowly, which a long window would
@@ -149,9 +167,14 @@ fn live_path() {
     e.configure(cfg.clone());
     wait(&e, "mic and route", 3.0, |s| s.mic.state == UnitState::Live && s.route.state == UnitState::Live);
     std::thread::sleep(Duration::from_millis(300));
-    let x = record("voxform_mic", 1.0);
+    let mut first = Recorder::start("voxform_mic");
+    first.take(0.1); // Joining can begin with a moment of silence.
+    let first = std::thread::spawn(move || first.take(2.5));
+    std::thread::sleep(Duration::from_millis(500));
+    record("voxform_mic", 1.0); // A second program must not disturb the first.
+    let x = first.join().unwrap();
     assert!((level(&x, 440.0) - 0.25).abs() < 0.02, "level {}", level(&x, 440.0));
-    assert!(longest_gap(&x) < 1.0);
+    assert!(longest_gap(&x) < 1.0, "gap of {} ms", longest_gap(&x));
 
     // 2. Verification hears its own signal, and only when the cable passes audio.
     let v = e.verify_route();
@@ -168,8 +191,9 @@ fn live_path() {
     std::thread::sleep(Duration::from_millis(300));
     let x = record("voxform_mic", 1.0);
     assert!(level(&x, 440.0) < 0.05, "the original pitch is gone");
+    let mut others = Recorder::start("voxform_mic");
     let gaps = e.meters().gaps;
-    let recorder = std::thread::spawn(|| record("voxform_mic", 3.0));
+    let recorder = std::thread::spawn(move || others.take(2.7));
     for i in 0..60 {
         e.set_voice(Some(&all[(i * 7) % 12]), 1.0);
         std::thread::sleep(Duration::from_millis(45));
@@ -196,12 +220,13 @@ fn live_path() {
     let clip: Vec<f32> = (0..96_000).map(|i| 0.3 * (std::f32::consts::TAU * 1000.0 * i as f32 / 48_000.0).sin()).collect();
     let clip = Arc::new(clip);
     for (route, heard_by_others) in [(SoundRoute::Direct, true), (SoundRoute::Monitor, false)] {
+        let (mut me, mut others) = (Recorder::start("speakers.monitor"), Recorder::start("voxform_mic"));
         e.play(Play { id: 5, data: clip.clone(), start: 0, end: 96_000, gain: 1.0, route });
         std::thread::sleep(Duration::from_millis(250));
         assert_eq!(e.meters().playing, [5]);
-        let me = std::thread::spawn(|| record("speakers.monitor", 0.6));
-        let others = level(&record("voxform_mic", 0.6), 1000.0);
-        let me = level(&me.join().unwrap(), 1000.0);
+        me.take(0.5);
+        others.take(0.5);
+        let (me, others) = (level(&me.take(0.5), 1000.0), level(&others.take(0.5), 1000.0));
         assert!(me > 0.25, "{route:?}: {me} in the headphones");
         assert_eq!(others > 0.25, heard_by_others, "{route:?}: {others} on the route");
         e.stop_all_sounds();
@@ -211,12 +236,25 @@ fn live_path() {
     cfg.trim_db = 0.0;
 
     // 6. Unplugging the microphone leaves the route open and silent; plugging it in resumes.
+    //    A second microphone with another tone is the system default: the sound server likes to move
+    //    streams of a lost device there, but nobody asked for that microphone to be heard.
     pactl(&["load-module", "module-null-sink", "sink_name=other"]);
+    let mut laptop = load_mic("laptop", "Laptop Mic", "other");
+    let _laptop_tone = Tone::new("other", 700.0);
     cfg.input = device(&e.devices().inputs, "Studio Mic");
     e.configure(cfg.clone());
     e.settle();
+    pactl(&["set-default-source", "laptop"]);
+    let mut others = Recorder::start("voxform_mic");
+    let recorder = std::thread::spawn(move || others.take(4.0));
+    std::thread::sleep(Duration::from_millis(500));
     pactl(&["unload-module", &mic_module]);
     wait(&e, "mic loss", 5.0, |s| s.mic.state == UnitState::Waiting && s.mic.reason == Some(Reason::NotFound));
+    let x = recorder.join().unwrap();
+    let foreign: Vec<_> = x.as_chunks::<2400>().0.iter().map(|c| level_in(c, 700.0)).collect();
+    let ms = foreign.iter().filter(|v| **v > 0.02).count() * 50;
+    assert!(ms == 0, "the other microphone was heard for {ms} ms: {foreign:.2?}");
+    pactl(&["unload-module", &std::mem::take(&mut laptop)]);
     assert_eq!(e.status().route.state, UnitState::Live);
     assert!(record("voxform_mic", 0.4).iter().all(|v| v.abs() < 1e-3), "no other microphone may take over");
     mic_module = load_mic("usbmic", "Studio Mic", "feed");
@@ -244,7 +282,28 @@ fn live_path() {
     cfg.monitor_device = None;
     e.configure(cfg.clone());
 
-    // 9. The route disappears and comes back. Meanwhile the headphones keep working.
+    // 9. Pulling out the headphones must not put the voice on the loudspeakers, where the microphone
+    //    would pick it up again.
+    let head = ["load-module", "module-null-sink", "sink_name=head", "sink_properties=\"device.description='Headphones'\""];
+    let head = pactl(&head).trim().to_string();
+    pactl(&["set-default-sink", "speakers"]);
+    cfg.monitor_device = Some(DeviceRef { id: "pulseaudio:head".into(), name: "Headphones".into() });
+    e.configure(cfg.clone());
+    wait(&e, "headphones", 3.0, |s| s.monitor.device.as_deref() == Some("Headphones") && s.monitor.state == UnitState::Live);
+    std::thread::sleep(Duration::from_millis(500));
+    assert!(level(&record("head.monitor", 0.5), 440.0) > 0.15, "nothing in the headphones");
+    let mut desk = Recorder::start("speakers.monitor");
+    let desk = std::thread::spawn(move || desk.take(4.0));
+    std::thread::sleep(Duration::from_millis(500));
+    pactl(&["unload-module", &head]);
+    wait(&e, "headphone loss", 5.0, |s| s.monitor.reason == Some(Reason::NotFound));
+    let loud: Vec<_> = desk.join().unwrap().as_chunks::<2400>().0.iter().map(|c| level_in(c, 440.0)).collect();
+    let ms = loud.iter().filter(|v| **v > 0.02).count() * 50;
+    assert!(ms == 0, "the loudspeakers played the voice for {ms} ms: {loud:.2?}");
+    cfg.monitor_device = None;
+    e.configure(cfg.clone());
+
+    // 10. The route disappears and comes back. Meanwhile the headphones keep working.
     managed::remove().unwrap();
     wait(&e, "route loss", 6.0, |s| s.route.state == UnitState::Waiting && s.monitor.state == UnitState::Live);
     std::thread::sleep(Duration::from_millis(500));
@@ -257,13 +316,16 @@ fn live_path() {
     std::thread::sleep(Duration::from_millis(500));
     assert!(level(&record("voxform_mic", 0.5), 440.0) > 0.2);
 
-    // 10. Off means off: no device stays open.
+    // 11. Off means off: no device stays open.
     cfg.running = false;
     e.configure(cfg);
     e.settle();
     std::thread::sleep(Duration::from_millis(200));
     assert_eq!(e.status().mic.state, UnitState::Off);
-    let mine = |kind| pactl(&["list", kind]).matches(&format!("cpal-pulseaudio-{}", std::process::id())).count();
+    let mine = |kind| {
+        let (list, me) = (pactl(&["list", kind]), std::process::id());
+        list.matches(&format!("cpal-pulseaudio-{me}")).count() + list.matches(&format!("voxform-{me}")).count()
+    };
     assert_eq!((mine("source-outputs"), mine("sink-inputs")), (0, 0));
     drop(e);
     managed::remove().unwrap();
