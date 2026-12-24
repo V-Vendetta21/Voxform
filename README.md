@@ -24,6 +24,8 @@ the Timeline, and your game, call or stream hears it. No account, no cloud, no r
 - **Soundboard** for your own files, with trimming, shortcuts and a choice of who hears them.
 - **Overlay, tray and global shortcuts**, so that you never have to leave your game.
 - **Weekly packs.** New voices as plain data, checked against a checksum. No updates of the app needed.
+- **One switch for all applications.** While Voxform is on, it is the default microphone of the computer. Your
+  own comes back when you turn it off.
 - **A route test** that listens on the other side of the cable, instead of a green light that means nothing.
 
 | | |
@@ -35,14 +37,17 @@ the Timeline, and your game, call or stream hears it. No account, no cloud, no r
 
 | | State | Virtual microphone |
 | --- | --- | --- |
-| **Windows 10, 11** | Main target. Builds, installs, starts and passes the engine tests on a build server. Sound through real hardware is not verified yet. | Needs a separate virtual cable such as [VB-CABLE](https://vb-audio.com/Cable/). [Why](docs/windows.md) |
+| **Windows 10, 11** | Main target. Builds, installs, starts and passes the engine tests on a build server. Sound through real hardware is not verified yet. | Needs a virtual cable. The app gets [VB-CABLE](https://vb-audio.com/Cable/) from its maker for you, if you ask it to. [Why](docs/windows.md) |
 | **Linux** (PulseAudio, PipeWire) | Experimental. Live audio is tested automatically from microphone to another application. | Created by Voxform, no driver needed |
 | **macOS** | Untested | |
 
 ## Limits you should know
 
-- On Windows, **you have to install a virtual cable yourself**. Voxform contains no driver and does not pretend
-  to.
+- On Windows, other applications can only hear Voxform through **a virtual cable, a driver by another maker**.
+  Voxform contains no driver and does not pretend to. It can fetch VB-CABLE and open its setup for you. VB-CABLE
+  is a donationware, all participations are welcome: [www.vb-cable.com](https://www.vb-cable.com).
+- An application in which you picked a certain microphone keeps it. Set it to "Default" once, or choose the
+  cable there.
 - Installers are **not signed**. Windows will warn you.
 - Live processing adds a delay. Measured from microphone to route on a virtual sound card under Linux: 32 ms with
   the default setting, 19 ms with the lowest. Your hardware will differ; the app shows its own estimate.
@@ -97,8 +102,9 @@ cargo run --release -p voxform-cli -- render speech.wav result.wav --voice core.
 ## First steps
 
 1. The assistant asks for your microphone and shows its level.
-2. Choose or create the route, then press **Test the route**.
-3. In Discord, OBS, your browser or game, choose the other end of the cable as microphone.
+2. Set up or choose the cable, then press **Test the route**.
+3. Turn on **Use Voxform in all applications**. Discord, OBS, browsers and games follow as long as their
+   microphone is set to "Default". Or leave it off and choose the other end of the cable where you want it.
 4. Turn off that application's own noise suppression if a voice sounds chopped.
 
 Default shortcuts are `Ctrl+Shift+F1` to `F5` for pinned voices, `F7` and `F8` for previous and next, `F9` for

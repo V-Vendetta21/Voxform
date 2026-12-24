@@ -13,7 +13,7 @@ Everything in this line runs on your computer, in memory, in blocks of a few mil
 | Path | What it is | Knows about |
 | --- | --- | --- |
 | `engine/dsp` | All signal processing, the preset format, the bundled library. No operating system calls. | nothing else |
-| `engine/platform` | Which devices are virtual cables, how they pair up, the Linux virtual microphone. | operating system |
+| `engine/platform` | Which devices are virtual cables, how they pair up, the Linux virtual microphone, the default devices of the system. | operating system |
 | `engine/audio` | Live streams, clock drift, recovery, soundboard decoding and mixing, route test. | dsp, platform |
 | `engine/cli` | `voxform` for the command line: render, lint, calibrate, bench, live audio. | the three above |
 | `engine/wasm` | The same DSP code compiled for the website demo. | dsp |
@@ -61,10 +61,15 @@ and reverbs fade out rather than being cut. Parameters are smoothed per sample o
 - Microphone and output run on different clocks. A resampler follows the drift, so buffers do not run
   empty or full over hours.
 - The limiter keeps every output below −1 dBFS, whatever the chain does.
+- "Use Voxform in all applications" changes a setting of the system, so the old default microphone is written to
+  a file before anything else happens. [`everywhere.rs`](../apps/desktop/core/src/everywhere.rs) puts it back when
+  the voice changer stops, at the next start after a crash, at the next login, and when the uninstaller calls
+  the program with `--release-microphone`.
 - The input of a virtual cable cannot be chosen as microphone for the same cable, which would be a loop.
 
 ## Data on disk
 
-`settings.json`, `presets/`, `packs/` and `sounds/` in the application data folder. Files are written to a
+`settings.json`, `presets/`, `packs/` and `sounds/` in the application data folder. `default-microphone.json` and
+`before-cable.json` exist only while there is something to put back. Files are written to a
 temporary name first and then renamed. A damaged settings file is set aside and defaults are used. Audio
 from the microphone is never among them.

@@ -115,7 +115,7 @@ export function backend(label = 'main'): Backend {
       case 'snapshot':
         return b.snap;
       case 'about':
-        return { version: '0.1.0', platform: { os: 'windows', can_manage: false, can_be_default: true, support: 'primary', providers: [{ name: 'VB-CABLE', url: 'https://vb-audio.com/Cable/', licence: 'Donationware', note: '', setup: true }, { name: 'Voicemeeter', url: 'https://vb-audio.com/Voicemeeter/', licence: 'Donationware', note: '', setup: false }] }, data_dir: '/data', pack_source: 'https://example.invalid/', stages: STAGES, actions: [['bypass', 'Bypass on or off', 'Ctrl+Shift+F9'], ['mute', 'Mute', 'Ctrl+Shift+F10']] };
+        return { version: '0.1.0', platform: { os: 'windows', can_manage: false, can_be_default: true, support: 'primary', providers: [{ name: 'VB-CABLE', url: 'https://www.vb-cable.com/', licence: 'Donationware', note: '', setup: true }, { name: 'Voicemeeter', url: 'https://vb-audio.com/Voicemeeter/', licence: 'Donationware', note: '', setup: false }] }, data_dir: '/data', pack_source: 'https://example.invalid/', stages: STAGES, actions: [['bypass', 'Bypass on or off', 'Ctrl+Shift+F9'], ['mute', 'Mute', 'Ctrl+Shift+F10']] };
       case 'cards':
         return CARDS;
       case 'board':

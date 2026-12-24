@@ -12,13 +12,18 @@ Note the Windows version, sound hardware, cable product and version, and the res
 - [ ] SmartScreen shows the unsigned warning; the checksum matches the release page, or the website for a test build.
 - [ ] Voxform starts from the start menu, and a second start brings the first window to the front.
 - [ ] Uninstall without the data option, install again: settings, presets and sounds are still there.
-- [ ] Uninstall leaves the virtual cable and its settings alone.
+- [ ] Uninstall leaves the virtual cable alone and brings the old default microphone back.
 - [ ] A new version installed over an old one keeps everything.
 
 ## Setup and route
 
-- [ ] Without a cable installed, the assistant says so and links to the makers. It does not claim success.
-- [ ] After installing VB-CABLE and restarting, the cable is found and suggested.
+- [ ] Without a cable, the assistant says so. **Set up VB-CABLE** leads to a Windows prompt that names VB-Audio's
+      author as publisher, then to their setup. Saying no at the prompt changes nothing.
+- [ ] After the setup the cable is selected, if necessary after a restart. Music still plays where it did before.
+- [ ] **Use Voxform in all applications**: Discord, a browser call and a game, all set to "Default", hear the
+      changed voice. Note which of them had to be restarted. After turning Voxform off they hear the plain voice.
+- [ ] With it on: plug in a headset with a microphone, log out and in, end Voxform in the task manager and log in
+      again. The old default microphone is back each time Voxform is off.
 - [ ] **Test the route** passes. With the cable muted or its other end disabled, it fails with a useful text.
 - [ ] Discord voice test, OBS audio meter, and a browser call all receive the changed voice from the cable.
 - [ ] A game with voice chat receives it.

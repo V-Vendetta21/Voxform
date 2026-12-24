@@ -64,6 +64,9 @@ fn failure(e: cpal::Error) -> Failure {
         ErrorKind::PermissionDenied => Reason::Denied,
         ErrorKind::DeviceNotAvailable | ErrorKind::HostUnavailable => Reason::NotFound,
         ErrorKind::UnsupportedConfig | ErrorKind::UnsupportedOperation => Reason::Unsupported,
+        // cpal does not tell this one apart: E_ACCESSDENIED, which is how Windows says that its
+        // privacy settings keep desktop applications away from the microphone.
+        _ if e.to_string().contains("(os error -2147024891)") => Reason::Denied,
         _ => Reason::Failed,
     };
     (reason, e.to_string())

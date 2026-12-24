@@ -22,18 +22,24 @@ installer gets it from Microsoft. Windows 11 already has it.
 
 MAKE OTHER APPS HEAR IT
 
-Windows needs a virtual cable, a small driver from another maker. Voxform does
-not contain one. For example VB-CABLE: https://vb-audio.com/Cable/
-Install it, restart the computer, then start Voxform. The setup assistant finds
-the cable and tests it.
+Windows needs a virtual cable, a small driver from another maker. If you have
+none, press "Set up VB-CABLE" in the setup assistant. It gets the official
+package from VB-Audio and opens their setup. Press "Install Driver" there, and
+restart the computer if the cable does not show up. VB-CABLE is a donationware,
+all participations are welcome: www.vb-cable.com
 
-In Discord, OBS or your game, choose this microphone:   CABLE Output
+Then switch on "Use Voxform in all applications". Discord, OBS, browsers and
+games follow if their microphone is set to "Default". If you once picked a
+microphone in such a program, set it to "Default", or choose "CABLE Output".
+Turn Voxform off, and your own microphone is back.
 
 
 WHAT TO TRY (use headphones)
 
 [ ] The setup assistant finds your microphone and the level moves.
+[ ] "Set up VB-CABLE" works, and music still plays where it did before.
 [ ] "Test the route" passes.
+[ ] "Use Voxform in all applications" reaches Discord, a browser and a game.
 [ ] Discord's microphone test plays your changed voice.
 [ ] Switching voices while you speak makes no gap or click.
 [ ] Unplug the microphone and plug it in again: sound comes back by itself.

@@ -106,6 +106,7 @@ jobs:
         run: npm run bundle -w apps/desktop -- --bundles nsis
       - name: Live sound through a virtual cable
         shell: pwsh
+        timeout-minutes: 20
         run: scripts/windows-sound.ps1
       - name: Install, start, uninstall
         shell: pwsh

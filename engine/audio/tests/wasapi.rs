@@ -22,12 +22,32 @@ fn pick(d: &DeviceInfo) -> Option<DeviceRef> {
     Some(DeviceRef { id: d.id.clone(), name: d.name.clone() })
 }
 
+/// The playback side of VB-CABLE and its far end.
+fn cable(list: &DeviceList) -> (&DeviceInfo, &DeviceInfo) {
+    let near = list.outputs.iter().find(|d| d.virtual_route == Some("VB-CABLE") && d.capture.is_some()).expect("VB-CABLE");
+    (near, list.inputs.iter().find(|d| Some(&d.name) == near.capture.as_ref()).unwrap())
+}
+
+#[test]
+#[ignore = "needs VB-CABLE and blocked microphones, see scripts/windows-sound.ps1"]
+fn a_blocked_microphone_is_explained() {
+    let list = Engine::new().devices();
+    let (near, far) = cable(&list);
+    let e = Engine::new();
+    e.configure(EngineConfig { running: true, route: pick(near), ..Default::default() });
+    wait(&e, "the cable", |s| s.route.state == UnitState::Live);
+    let v = e.verify_route();
+    println!("{v:?}");
+    assert!(!v.ok && v.message.contains("privacy"), "{v:?}");
+    e.configure(EngineConfig { running: true, input: pick(far), ..Default::default() });
+    wait(&e, "the refusal", |s| s.mic.reason == Some(Reason::Denied));
+}
+
 #[test]
 #[ignore = "needs VB-CABLE, see scripts/windows-sound.ps1"]
 fn live_path() {
     let list = Engine::new().devices();
-    let cable = list.outputs.iter().find(|d| d.virtual_route == Some("VB-CABLE") && d.capture.is_some()).expect("VB-CABLE");
-    let far = list.inputs.iter().find(|d| Some(&d.name) == cable.capture.as_ref()).unwrap();
+    let (cable, far) = cable(&list);
     let other = list.outputs.iter().find(|d| d.virtual_route.is_none()).expect("a second output");
 
     // 1. Playback. The first engine has no microphone here; its sounds go to the cable all the same.

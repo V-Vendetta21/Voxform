@@ -24,7 +24,7 @@ export function everywhereNote({ settings, everywhere: e }: Snapshot): string {
     case 'waiting':
       return settings.audio.running ? 'Starts as soon as the route is open.' : 'Starts when you turn the voice changer on.';
     case 'changed':
-      return 'Another default microphone was chosen in the system settings, so applications may hear your real voice. Switch this off and on again to go back to Voxform.';
+      return 'Another default microphone was chosen in the system settings, so applications may hear your real voice. Switch “Use Voxform in all applications” off and on to go back.';
     case 'failed':
       return e.message;
     default:

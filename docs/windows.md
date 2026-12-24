@@ -11,11 +11,53 @@ cables, picks the matching ends, and tests them with a short tone.
 
 | Cable | Choose in Voxform | Choose in the other application |
 | --- | --- | --- |
-| [VB-CABLE](https://vb-audio.com/Cable/) | CABLE Input | CABLE Output |
+| [VB-CABLE](https://vb-audio.com/Cable/) | CABLE Input, or Speakers (VB-Audio Virtual Cable) | CABLE Output |
 | [Voicemeeter](https://vb-audio.com/Voicemeeter/) | Voicemeeter Input | Voicemeeter Out B1 |
 
-These are products of VB-Audio Software with their own licence. Voxform does not contain them, does not
-download them and does not run their setup. Get them only from the maker's site.
+These are products of VB-Audio Software with their own licence, and Voxform does not contain them.
+
+## Setting up VB-CABLE from the app
+
+If no cable is found, the assistant and the audio settings offer **Set up VB-CABLE**. It
+
+1. downloads the official package from `download.vb-audio.com`,
+2. compares it with the checksum in [`cable.rs`](../apps/desktop/core/src/cable.rs) and refuses any other file,
+3. opens VB-Audio's own setup. Windows asks for permission; you press **Install Driver** there,
+4. puts the default speakers and microphone back if Windows moved them to the cable, and selects the cable.
+
+VB-Audio recommends a restart afterwards. If the cable does not show up before that, Voxform says so and
+continues after the restart. The driver carries a signature by Microsoft (Windows Hardware Compatibility
+Publisher), so it needs no change to Secure Boot or other protections.
+
+VB-CABLE is a donationware, all participations are welcome: [www.vb-cable.com](https://www.vb-cable.com). The
+package is not bundled on purpose: VB-Audio's website allows that for free programs, but the licence text inside
+the package asks for the author's agreement first.
+
+**For maintainers:** when VB-Audio publishes a new package, the checksum no longer matches and the button
+explains that. Look at the new package, test it with `scripts/windows-sound.ps1`, then update `URL`, `SIZE` and
+`SHA256`.
+
+To remove VB-CABLE, use Windows settings, Apps, "VBCABLE, The Virtual Audio Cable". Uninstalling Voxform leaves
+it alone.
+
+## Use Voxform in all applications
+
+Most programs record from the default microphone unless told otherwise. With this switch, the far end of the
+cable is the default microphone **while the voice changer is on**, for ordinary programs and for calls. Voxform
+itself keeps listening to your real one, by name.
+
+- Programs set to "Default" follow, most of them at once, some after a restart of the program. A program in
+  which you picked a certain microphone keeps it.
+- Your microphone comes back when you turn off the voice changer or the switch, quit Voxform, log out or
+  uninstall it. After a crash the default stays on the cable, which is silent. Starting Voxform again or logging
+  in again repairs that.
+- If you choose another default microphone in Windows, Voxform leaves it and tells you. If Windows itself
+  switches to a headset you just plugged in, Voxform switches back, so that nobody suddenly hears your real
+  voice.
+- If the cable or your microphone fails while Voxform is on, others hear silence, not your real voice.
+
+There is no way to do this for programs that are set to one fixed microphone. Voxform would have to reach into
+them, and it does not do that.
 
 ## Why Voxform has no driver of its own
 
@@ -32,7 +74,7 @@ Microsoft's [SysVAD sample](https://github.com/microsoft/Windows-driver-samples/
 is the usual starting point.
 
 On **Linux** no driver is needed. Voxform creates a virtual microphone in PulseAudio or PipeWire, removes
-it when you ask, and leaves other sound settings alone.
+it when you ask, and changes the default microphone only if you switch that on.
 
 For **macOS** there is code that recognises BlackHole, but nobody has built or tested it. It is not a
 supported platform yet.
@@ -52,7 +94,7 @@ Credentials belong into the repository secrets, never into the repository.
 
 - Installs for the current user, without administrator rights, into `%LOCALAPPDATA%\Voxform`.
 - Fetches Microsoft's WebView2 runtime from Microsoft if the computer does not have it. Windows 11 does.
-- Installs no driver and no service. It adds itself to startup only if you switch that on in the app.
+- Installs no driver and no service. The cable is a separate step inside the app. It adds itself to startup only if you switch that on in the app.
 
 Uninstalling removes the program. Your settings, presets and sounds stay in
 `%APPDATA%\io.github.v-vendetta21.voxform` unless you tick the box that deletes them. Virtual cables are

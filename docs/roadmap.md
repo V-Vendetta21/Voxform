@@ -8,7 +8,7 @@ In order of importance. No dates, because this is volunteer work.
 3. **First published release**, and with it a download on the website.
 4. **Weekly packs from contributors.**
 5. **macOS.** Test the engine with BlackHole, add a build.
-6. **Own virtual microphone on Windows.** Only with proper signing, see [windows.md](windows.md).
+6. **Own virtual microphone on Windows**, instead of a cable by another maker. Only with proper signing, see [windows.md](windows.md).
 7. **Translations** of the interface.
 
 ## Not planned

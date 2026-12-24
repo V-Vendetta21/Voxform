@@ -9,9 +9,10 @@ shared processor cores and PulseAudio null devices, so there is no real sound ca
 | --- | --- | --- |
 | Signal processing | `cargo test -p voxform-dsp` | Pitch and resonance accuracy, transparency, limiter ceiling, no allocation on the audio thread, stability with extreme settings and broken input, presets |
 | Devices, streams, soundboard | `cargo test -p voxform-platform -p voxform-audio` | Cable detection, pairing, resampling, decoding |
-| Application | `cargo test -p voxform-app` | Settings, migration, shortcuts, presets, packs, backup, soundboard |
+| Application | `cargo test -p voxform-app` | Settings, migration, shortcuts, presets, packs, backup, soundboard, default microphone, unpacking VB-CABLE |
 | Interface | `npm test` | Every page against a simulated backend, preset schema against the engine |
 | Live audio, Linux | `scripts/pulse-test.sh` | See below |
+| Live audio, Windows | `scripts/windows-sound.ps1` | See below |
 | Website | `npm run build -w apps/website`, then `npm run test:browser -w apps/website` | Layout from 320 to 2200 pixels, keyboard, axe, reduced motion, links, content policy, no audio before a click, the demo really changes the voice, microphone closes at once, only a test build offered without a release, checksum of that build |
 | Installer | `scripts/windows-smoke.ps1`, `scripts/linux-smoke.sh` | Install, start, second start, uninstall, data kept |
 
@@ -30,6 +31,8 @@ separate program records from **Voxform Microphone**, just as a call would. Veri
 - an unplugged microphone is not replaced by another one, and unplugged headphones do not move the voice to
   the loudspeakers, not even for a moment
 - both the microphone and a lost route are live again within half a second after they are back
+- with **Use Voxform in all applications**, a program that was already recording from the default microphone
+  hears the changed voice without being touched, and silence when Voxform is muted; the old microphone comes back
 - feedback loops are refused, all devices are closed when the voice changer is off
 
 **Delay from microphone to the recording program**, measured with clicks and the Transparent voice:

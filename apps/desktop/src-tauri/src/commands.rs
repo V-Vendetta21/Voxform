@@ -147,7 +147,12 @@ pub async fn import_sounds(h: AppHandle, c: S<'_>, collection: Option<u32>) -> R
 /// Opens a web page in the browser. Only pages Voxform itself links to.
 #[tauri::command]
 pub async fn open_link(h: AppHandle, url: String) -> Res {
-    const ALLOWED: &[&str] = &["https://github.com/V-Vendetta21/Voxform", "https://vb-audio.com/", "https://existential.audio/blackhole/"];
+    const ALLOWED: &[&str] = &[
+        "https://github.com/V-Vendetta21/Voxform",
+        "https://vb-audio.com/",
+        "https://www.vb-cable.com/",
+        "https://existential.audio/blackhole/",
+    ];
     if !ALLOWED.iter().any(|a| url.starts_with(a)) {
         return Err("This link is not on Voxform's list.".into());
     }

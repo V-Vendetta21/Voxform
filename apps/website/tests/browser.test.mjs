@@ -129,7 +129,7 @@ describe('page', () => {
         // On the real site the files have to be there for visitors, too.
         if (process.env.SITE_URL?.startsWith('https:')) assert.equal((await fetch(h.split('#')[0], { method: 'HEAD' })).status, 200, h);
       }
-      else assert.match(h, /^https:\/\/(github\.com\/V-Vendetta21\/Voxform|vb-audio\.com|archive\.org)/, h);
+      else assert.match(h, /^https:\/\/(github\.com\/V-Vendetta21\/Voxform|vb-audio\.com|www\.vb-cable\.com|archive\.org)/, h);
     }
     for (const src of await page.evaluate(() => [...document.images].map((i) => i.src))) assert.equal((await page.request.get(src)).status(), 200, src);
   });

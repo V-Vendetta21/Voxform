@@ -158,7 +158,7 @@ pub fn info() -> PlatformInfo {
         providers: vec![
             Provider {
                 name: "VB-CABLE",
-                url: "https://vb-audio.com/Cable/",
+                url: "https://www.vb-cable.com/",
                 licence: "Donationware by VB-Audio, not part of Voxform",
                 note: "Adds one virtual cable.",
                 setup: true,

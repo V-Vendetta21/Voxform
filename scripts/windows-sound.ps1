@@ -4,11 +4,25 @@
 $ErrorActionPreference = 'Stop'
 if (-not $env:CI) { throw 'This installs drivers. Set CI=1 if this computer may be changed.' }
 Start-Service audiosrv
-function Test($package, $file, $name) {
-  cargo test -p $package --test $file -- --ignored --nocapture --exact $name
+function Test($name) {
+  # Both packages at once: one by one, everything would be compiled twice.
+  cargo test -p voxform-audio -p voxform-app --test wasapi --test live -- --ignored --nocapture --exact $name
   if ($LASTEXITCODE) { throw "$name failed." }
 }
-Test voxform-app live the_cable_can_be_set_up
+# "Let desktop apps access your microphone" in the privacy settings.
+function Microphones($value) {
+  foreach ($root in 'HKLM:', 'HKCU:') {
+    foreach ($sub in 'microphone', 'microphone\NonPackaged') {
+      $key = "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\$sub"
+      if (-not (Test-Path $key)) { New-Item -Force $key | Out-Null }
+      Set-ItemProperty $key Value $value
+    }
+  }
+}
+Test the_cable_can_be_set_up
+Microphones Deny
+Test a_blocked_microphone_is_explained
+Microphones Allow
 
 # Voicemeeter stands in for the user's own microphone and headphones.
 $dir = New-Item -ItemType Directory -Force (Join-Path $env:RUNNER_TEMP 'voicemeeter')
@@ -20,5 +34,5 @@ $setup = Start-Process (Get-ChildItem $dir -Filter *.exe | Select-Object -First 
 if (-not $setup.WaitForExit(120000)) { throw 'The setup of Voicemeeter did not end.' }
 Start-Sleep 5
 
-Test voxform-audio wasapi live_path
-Test voxform-app live programs_that_use_the_default_microphone_hear_voxform
+Test live_path
+Test programs_that_use_the_default_microphone_hear_voxform

@@ -207,7 +207,7 @@ describe('Settings', () => {
     await nav('Settings');
     expect(await screen.findByText(/No virtual cable was found/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'www.vb-cable.com' }));
-    expect(b.last('open_link')).toEqual({ url: 'https://vb-audio.com/Cable/' });
+    expect(b.last('open_link')).toEqual({ url: 'https://www.vb-cable.com/' });
     await user.click(screen.getByRole('button', { name: 'Voicemeeter' }));
     expect(b.last('open_link')).toEqual({ url: 'https://vb-audio.com/Voicemeeter/' });
     expect((screen.getByRole('button', { name: 'Test the route' }) as HTMLButtonElement).disabled).toBe(true);
