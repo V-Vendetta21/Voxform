@@ -235,6 +235,19 @@ test('overlay switches voices and opens the Control Center', async () => {
   expect(b.last('open_control')).toBeTruthy();
 });
 
+test('diagnostics name devices and nothing private', async () => {
+  await connect(true);
+  render(<App />);
+  await user.click(screen.getByRole('button', { name: 'Settings' }));
+  await user.click(screen.getByRole('button', { name: 'About' }));
+  await user.click(screen.getByRole('button', { name: 'Copy diagnostics' }));
+  expect(await screen.findByText(/^Copied/)).toBeTruthy();
+  const text = await navigator.clipboard.readText();
+  expect(text).toMatch(/^Voxform .+\nMicrophone: /);
+  expect(text).toContain('Buffering: balanced');
+  expect(text).not.toContain('/data');
+});
+
 test('words', () => {
   expect(comboOf({ ctrlKey: true, shiftKey: true, altKey: false, metaKey: false, code: 'KeyM' })).toBe('Ctrl+Shift+KeyM');
   expect(comboOf({ ctrlKey: true, shiftKey: false, altKey: false, metaKey: false, code: 'ControlLeft' })).toBeNull();

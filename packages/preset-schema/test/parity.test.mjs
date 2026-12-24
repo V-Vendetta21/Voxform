@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { markdown } from '../docs.mjs';
 import { spec, validate } from '../index.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -74,4 +75,5 @@ test('agrees with the engine', { skip: !engine && 'build voxform-cli first' }, (
 test('generated files are current', { skip: !engine && 'build voxform-cli first' }, () => {
   assert.deepEqual(spec, JSON.parse(execFileSync(engine, ['spec'])));
   assert.deepEqual(JSON.parse(readFileSync(new URL('../preset.schema.json', import.meta.url))), JSON.parse(execFileSync(engine, ['spec', '--schema'])));
+  assert.equal(readFileSync(join(root, 'docs/stages.md'), 'utf8').replace(/\r/g, ''), markdown(), 'run node packages/preset-schema/docs.mjs');
 });

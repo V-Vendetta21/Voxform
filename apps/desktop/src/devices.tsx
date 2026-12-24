@@ -186,7 +186,7 @@ export function Verify({ onDone }: { onDone?: (v: Verification) => void }) {
         {v
           ? v.message + (v.ok && v.capture ? ` Choose “${v.capture}” as the microphone in your other application.` : '')
           : open
-            ? 'Sends a short, quiet tone and records it on the other side of the cable.'
+            ? 'Sends a short, quiet tone and listens for it on the other side of the cable.'
             : 'Turn Voxform on and choose a route first.'}
       </p>
     </div>

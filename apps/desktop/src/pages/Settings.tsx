@@ -1,10 +1,10 @@
 import { Mark, Segmented } from '@voxform/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { Go } from '../App';
-import { call, patch, report, setNews, useApp, useLive, useMeterValue, useSettings } from '../api';
+import { call, patch, report, setNews, useApp, useLive, useMeters, useMeterValue, useSettings } from '../api';
 import { backup, GetRoute, MicChoice, MonitorChoice, RouteChoice, useDevices, Verify } from '../devices';
 import { Shortcut } from '../Shortcut';
-import type { News } from '../types';
+import type { About, Meters, News, Snapshot, Unit } from '../types';
 import { Button, db, Dialog, percent, Row, Slider, Toggle } from '../ui';
 
 const SECTIONS = { audio: 'Audio', overlay: 'Overlay', shortcuts: 'Shortcuts', look: 'Appearance', packs: 'Packs and updates', data: 'Start and data', about: 'About' };
@@ -297,8 +297,27 @@ function Data() {
   );
 }
 
+/** What helps with a report about sound: devices, settings and measurements. No paths, no audio. */
+function diagnostics(about: About, { settings: s, status }: Snapshot, m: Meters | null): string {
+  const unit = (name: string, u: Unit) => `${name}: ${u.state}${u.device ? `, ${u.device}` : ''}${u.rate ? `, ${u.rate} Hz` : ''}${u.reason ? `, ${u.reason}` : ''}${u.detail ? ` (${u.detail})` : ''}`;
+  return [
+    `Voxform ${about.version}, ${about.platform.os}`,
+    unit('Microphone', status.mic),
+    unit('Route', status.route),
+    unit('Headphones', status.monitor),
+    `Buffering: ${s.audio.latency}`,
+    `Voice: ${s.active.voice}, soundspace: ${s.active.space ?? 'none'}`,
+    m && status.running ? `Delay: ${m.latency.total.toFixed(1)} ms, load: ${percent(m.load)}, interruptions: ${m.gaps}` : 'Voice changer is off',
+    `Reconnections: ${status.recoveries}${status.fault ? ', voice stopped after a fault' : ''}`,
+  ].join('\n');
+}
+
 function AboutPage() {
   const about = useApp((a) => a.about);
+  const snap = useApp((a) => a.snap);
+  const meters = useRef<Meters | null>(null);
+  useMeters((m) => (meters.current = m));
+  const [copied, setCopied] = useState(false);
   const repo = 'https://github.com/V-Vendetta21/Voxform';
   const link = (label: string, path = '') => <button type="button" className="link" onClick={() => call('open_link', { url: repo + path })}>{label}</button>;
   return (
@@ -309,6 +328,10 @@ function AboutPage() {
       {about.platform.support !== 'primary' && <p className="note">{about.platform.os === 'linux' ? 'Linux support is experimental. Windows is the main target.' : 'This platform has not been tested by the project.'}</p>}
       <p className="inline">
         {link('Source code')} {link('Report a problem', '/issues')} {link('Write your own voice', '/blob/main/docs/presets.md')} {link('Licences of included work', '/blob/main/THIRD_PARTY_NOTICES.md')}
+      </p>
+      <p className="inline">
+        <Button onClick={() => navigator.clipboard.writeText(diagnostics(about, snap, meters.current)).then(() => setCopied(true), report)}>Copy diagnostics</Button>
+        <span role="status" className="fine">{copied ? 'Copied. Read it before you share it: it names your audio devices.' : 'Device names, sample rates and measurements for a problem report. Never audio.'}</span>
       </p>
       <p className="fine">Voices are effects. They do not imitate real people. Tell others when it matters that they are not hearing your natural voice.</p>
     </div>

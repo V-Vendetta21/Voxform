@@ -199,11 +199,12 @@ impl Tracker {
         }
         if best == 0 {
             // Fall back to the global minimum: breathy or slightly aperiodic voicing.
+            let from = self.min_lag.max(2);
             let mut min = f32::MAX;
-            for l in self.min_lag.max(2)..self.max_lag {
-                if self.diff[l] < min {
-                    min = self.diff[l];
-                    best = l;
+            for (i, &d) in self.diff[from..self.max_lag].iter().enumerate() {
+                if d < min {
+                    min = d;
+                    best = from + i;
                 }
             }
             if min > if self.voiced { 0.42 } else { 0.28 } {

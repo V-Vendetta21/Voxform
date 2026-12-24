@@ -75,13 +75,13 @@ fn record(source: &str, seconds: f32) -> Vec<f32> {
     c.stdout.take().unwrap().read_exact(&mut raw).unwrap();
     let _ = c.kill();
     let _ = c.wait();
-    raw.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect()
+    raw.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect()
 }
 
 /// Average over 50 ms windows: clock correction shifts phase slowly, which a long window would
 /// mistake for a missing tone.
 fn level(x: &[f32], hz: f32) -> f32 {
-    let w = x.chunks_exact(2400).map(|c| level_in(c, hz)).collect::<Vec<_>>();
+    let w = x.as_chunks::<2400>().0.iter().map(|c| level_in(c, hz)).collect::<Vec<_>>();
     w.iter().sum::<f32>() / w.len() as f32
 }
 

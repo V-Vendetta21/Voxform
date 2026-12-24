@@ -1,0 +1,19 @@
+name: Something does not work
+description: Sound, devices, the interface, installation
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, and what did you expect? }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: How can someone else see it? , description: Step by step. }
+  - type: textarea
+    attributes:
+      label: Diagnostics
+      description: Settings, About, Copy diagnostics. It names your audio devices, so read it first.
+      render: text
+  - type: input
+    attributes: { label: Operating system and version }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Virtual cable and version, if you use one }

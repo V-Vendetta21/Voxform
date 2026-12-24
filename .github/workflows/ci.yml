@@ -30,9 +30,11 @@ jobs:
       - name: Voice pack checksums and manifests
         run: node scripts/pack.mjs --check
       - name: Contributed presets
-        run: node packages/preset-schema/lint.mjs presets releases/src templates
+        run: node packages/preset-schema/lint.mjs presets releases/src templates contrib
       - name: Pack builder
         run: node --test scripts/pack.test.mjs
+      - name: Dependency licences
+        run: node scripts/notices.mjs --check
       - name: Types
         run: npm run check
       - name: Interface tests
